@@ -78,11 +78,5 @@ export async function prepareMessages(messages: UIMessage[]): Promise<{ messages
   return { messages: out, files };
 }
 
-/** Copy of the messages with file data removed, for saving in localStorage. */
-export function stripFilesForStorage(messages: UIMessage[]): UIMessage[] {
-  return messages.map((m) =>
-    m.parts.some((p) => p.type === 'file')
-      ? { ...m, parts: m.parts.map((p) => (p.type === 'file' ? { ...p, url: '' } : p)) }
-      : m,
-  );
-}
+// Kept in its own browser-safe module; re-exported here for server code and tests.
+export { stripFilesForStorage } from './storage';

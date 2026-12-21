@@ -46,6 +46,9 @@ export function titleFrom(messages: UIMessage[]): string {
     .map((p) => (p.type === 'text' ? p.text : ''))
     .join(' ')
     .trim();
-  if (!text) return 'New chat';
+  if (!text) {
+    const file = first?.parts.find((p) => p.type === 'file');
+    return (file?.type === 'file' && file.filename) || 'New chat';
+  }
   return text.length > TITLE_MAX ? text.slice(0, TITLE_MAX) + '…' : text;
 }

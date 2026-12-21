@@ -4,6 +4,7 @@ import type { UIMessage } from 'ai';
 import { useEffect, useState } from 'react';
 import { Chat } from '@/components/Chat';
 import { Sidebar } from '@/components/Sidebar';
+import { stripFilesForStorage } from '@/lib/files/storage';
 import { deleteChat, listChats, loadChat, saveChat, titleFrom, type StoredChat } from '@/lib/chat-store';
 
 const newId = () => crypto.randomUUID();
@@ -32,7 +33,8 @@ export default function Home() {
 
   function save(id: string, messages: UIMessage[]) {
     try {
-      saveChat({ id, title: titleFrom(messages), updatedAt: Date.now(), messages });
+      // File data can be megabytes: keep only the chip (name/type), not the content.
+      saveChat({ id, title: titleFrom(messages), updatedAt: Date.now(), messages: stripFilesForStorage(messages) });
     } catch (err) {
       console.error('Could not save chat (storage full?)', err);
     }
