@@ -103,3 +103,18 @@ it('renders a report with no tables as a single sheet', async () => {
   );
   expect(wb.worksheets.map((w) => w.name)).toEqual(['Report']);
 });
+
+it('keeps codes with leading zeros as text but writes plain numbers as numbers', async () => {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(
+    (await renderXlsx({
+      title: 'T',
+      sections: [{ heading: 'Meters', blocks: [{ type: 'table', columns: ['Account', 'Amount'], rows: [['00123', '1,250.50'], ['0', '0.5']] }] }],
+    })) as unknown as ArrayBuffer,
+  );
+  const ws = wb.getWorksheet('Meters')!;
+  expect(ws.getRow(2).getCell(1).value).toBe('00123');
+  expect(ws.getRow(2).getCell(2).value).toBe(1250.5);
+  expect(ws.getRow(3).getCell(1).value).toBe(0);
+  expect(ws.getRow(3).getCell(2).value).toBe(0.5);
+});

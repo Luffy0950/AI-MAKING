@@ -13,6 +13,12 @@ function autoWidth(ws: ExcelJS.Worksheet) {
   });
 }
 
+/** Plain numbers ("1,250.50", "-3") become numbers so Excel can sum them; codes like "00123" stay text. */
+function cellValue(v: string): string | number {
+  const n = v.replace(/,/g, '');
+  return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(n) ? Number(n) : v;
+}
+
 export async function renderXlsx(o: ReportOutline): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   wb.title = o.title;
@@ -57,8 +63,7 @@ export async function renderXlsx(o: ReportOutline): Promise<Buffer> {
       c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${COLOR.headerFill}` } };
     });
     for (const r of normalizeRows(t.columns, t.rows)) {
-      // Keep numbers as numbers so Excel can sum them.
-      ws.addRow(r.map((v) => (v !== '' && /^-?\d+(\.\d+)?$/.test(v.replace(/,/g, '')) ? Number(v.replace(/,/g, '')) : v)));
+      ws.addRow(r.map(cellValue));
     }
     ws.views = [{ state: 'frozen', ySplit: 1 }];
     autoWidth(ws);
