@@ -9,7 +9,7 @@ it('system prompt asks for a suggestions block', () => {
 });
 
 it('system prompt teaches the report, table and calculate tools', () => {
-  for (const s of ['create_report', 'analyze_table', 'calculate', '________________', 'revises']) {
+  for (const s of ['create_report', 'analyze_table', 'calculate', '________________', 'revises', 'Only add headerLines']) {
     expect(SYSTEM_PROMPT).toContain(s);
   }
 });

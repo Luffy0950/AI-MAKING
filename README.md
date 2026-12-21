@@ -2,6 +2,8 @@
 
 B-AI is a personal AI assistant that runs on your own computer. Ask it anything and it answers. When facts matter, it searches the web (Tavily) and shows numbered sources you can click. Each answer ends with 2–3 follow-up suggestions, and your past chats are saved in the sidebar.
 
+It also reads your files (Excel, CSV, PDF, Word) and writes reports you can download as Word, PDF or Excel.
+
 It's free to run: it uses Google's Gemini free tier.
 
 ## Setup (one time)
@@ -35,6 +37,20 @@ npm run dev
 
 Open <http://localhost:3000>.
 
+## Reports and files
+
+**Attach files:** click 📎 or drag files onto the chat. You can attach PDF, Word (.docx), Excel (.xlsx), CSV, .txt and .md files: up to 5 per message, 10 MB each. Old .doc/.xls files must be saved as .docx/.xlsx first.
+
+**Ask about them:** for example "What's the total Qty per barangay?" B-AI computes totals, averages and counts with exact math tools, not by guessing.
+
+**Make a report:** for example "Make my weekly accomplishment report: Mon fixed leak at Dao 8 hrs, Tue meeting 6 hrs". A preview card appears in the chat with **.docx**, **.pdf** and **.xlsx** buttons. Reports use Letter (short bond) paper with 1-inch margins. Unknown names and positions are left as `________________` for you to fill in.
+
+**Use your own format:** attach a sample report and say "follow this format". B-AI copies its structure (header lines, labels, headings in order, table columns, signature labels), not its exact look.
+
+**Change a report:** ask, for example "add Thursday". You get a new card marked Version 2, and the old one stays.
+
+**After a reload:** reports stay downloadable, but attached files are not saved (they show as greyed "not saved" chips). Attach a file again to ask more about it.
+
 ## Things to know
 
 - **Free-tier limits:** Gemini's free tier allows only a limited number of requests per minute and per day. If you see "Free limit reached, try again in a minute.", wait and press **Retry**.
@@ -56,8 +72,9 @@ Open <http://localhost:3000>.
 
 | Path | What it is |
 |---|---|
-| `app/api/chat/route.ts` | Backend: sends the chat to Gemini with Google Search turned on and streams the answer back |
+| `app/api/chat/route.ts` | Backend: reads attached files, sends the chat to Gemini with its tools (web search, report, table math) and streams the answer back |
+| `app/api/export/route.ts` | Turns a report into a .docx, .pdf or .xlsx download |
 | `app/page.tsx` | The page: sidebar plus chat |
-| `components/` | Chat screen, messages, code blocks, sources, suggestion chips, sidebar |
-| `lib/` | Small tested helpers: suggestions parser, sources, chat storage, error messages, model config, system prompt |
+| `components/` | Chat screen, messages, attachments, report card and preview, code blocks, sources, suggestion chips, sidebar |
+| `lib/` | Small tested helpers: suggestions, sources, chat storage, errors, config, system prompt, tools; `lib/files/` (reading uploads), `lib/report/` (outline, math, versions), `lib/export/` (Word/PDF/Excel renderers) |
 | `docs/superpowers/` | Design and build plan |
