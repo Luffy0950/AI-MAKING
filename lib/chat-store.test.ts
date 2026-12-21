@@ -38,6 +38,11 @@ it('returns [] for corrupt storage without throwing', () => {
   expect(listChats()).toEqual([]);
 });
 
+it('skips stored entries with the wrong shape', () => {
+  localStorage.setItem('ai-assistant:chats', JSON.stringify([null, {}, { id: 'x', updatedAt: 'no', messages: [] }, chat('ok', 1)]));
+  expect(listChats().map((c) => c.id)).toEqual(['ok']);
+});
+
 it('builds titles from the first user message', () => {
   expect(titleFrom([userMsg('x'.repeat(60))])).toBe('x'.repeat(40) + '…');
   expect(titleFrom([userMsg('  short  ')])).toBe('short');

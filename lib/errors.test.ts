@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { friendlyError, RATE_LIMIT_MESSAGE, API_KEY_MESSAGE, GENERIC_MESSAGE } from './errors';
+import { friendlyError, RATE_LIMIT_MESSAGE, DAILY_LIMIT_MESSAGE, API_KEY_MESSAGE, GENERIC_MESSAGE } from './errors';
 
 it('maps HTTP 429 to the rate-limit message', () => {
   expect(friendlyError(Object.assign(new Error('Too Many Requests'), { statusCode: 429 }))).toBe(RATE_LIMIT_MESSAGE);
@@ -13,6 +13,12 @@ it('finds a 429 wrapped by retries (lastError / cause)', () => {
   const inner = Object.assign(new Error('quota'), { statusCode: 429 });
   expect(friendlyError(Object.assign(new Error('Failed after 3 attempts'), { lastError: inner }))).toBe(RATE_LIMIT_MESSAGE);
   expect(friendlyError(new Error('wrapped', { cause: inner }))).toBe(RATE_LIMIT_MESSAGE);
+});
+
+it('maps a per-day quota error to the daily-limit message', () => {
+  const e = Object.assign(new Error('Quota exceeded for metric: generate_content_free_tier_requests, limit: GenerateRequestsPerDayPerProjectPerModel-FreeTier'), { statusCode: 429 });
+  expect(friendlyError(e)).toBe(DAILY_LIMIT_MESSAGE);
+  expect(DAILY_LIMIT_MESSAGE).toBe('Daily free limit reached, try again tomorrow.');
 });
 
 it('maps a missing or invalid API key to the API-key message', () => {

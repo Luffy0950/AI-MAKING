@@ -5,10 +5,16 @@ export type StoredChat = { id: string; title: string; updatedAt: number; message
 const KEY = 'ai-assistant:chats';
 const TITLE_MAX = 40;
 
+function isStoredChat(value: unknown): value is StoredChat {
+  if (!value || typeof value !== 'object') return false;
+  const c = value as Partial<StoredChat>;
+  return typeof c.id === 'string' && typeof c.updatedAt === 'number' && Array.isArray(c.messages);
+}
+
 function readAll(): StoredChat[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(parsed) ? (parsed as StoredChat[]) : [];
+    return Array.isArray(parsed) ? parsed.filter(isStoredChat) : [];
   } catch {
     return [];
   }
