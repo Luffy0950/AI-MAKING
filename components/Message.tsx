@@ -28,9 +28,21 @@ export function Message({ message, showSuggestions, onSuggestion }: Props) {
     );
   }
 
-  const { body, suggestions } = parseSuggestions(text);
+  // Text from each step (before and after a web search) is its own part: keep them as separate paragraphs.
+  const answer = message.parts.flatMap((p) => (p.type === 'text' && p.text ? [p.text] : [])).join('\n\n');
+  const { body, suggestions } = parseSuggestions(answer);
+  const searching = message.parts.flatMap((p) => {
+    if (p.type !== 'tool-web_search') return [];
+    const t = p as { state?: string; input?: { query?: string } };
+    return t.state === 'input-streaming' || t.state === 'input-available' ? [t.input?.query ?? ''] : [];
+  });
   return (
     <div className="prose prose-zinc max-w-none dark:prose-invert">
+      {searching.map((q, i) => (
+        <p key={i} className="not-prose text-sm text-zinc-500">
+          Searching the web{q ? ` for “${q}”` : ''}…
+        </p>
+      ))}
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}

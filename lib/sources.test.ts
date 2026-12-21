@@ -25,6 +25,27 @@ it('returns [] when there are only text parts', () => {
   expect(getSources(msg([{ type: 'text', text: 'no search' }]))).toEqual([]);
 });
 
+const searchPart = (urls: string[], state = 'output-available') =>
+  ({
+    type: 'tool-web_search',
+    toolCallId: 't1',
+    state,
+    input: { query: 'q' },
+    output: { results: urls.map((url) => ({ url, title: url.toUpperCase(), content: '' })) },
+  }) as unknown as UIMessage['parts'][number];
+
+it('reads sources from web_search tool results, deduped with source-url parts', () => {
+  const m = msg([src('https://a.com', 'A'), searchPart(['https://a.com', 'https://c.com'])]);
+  expect(getSources(m)).toEqual([
+    { n: 1, url: 'https://a.com', title: 'A' },
+    { n: 2, url: 'https://c.com', title: 'HTTPS://C.COM' },
+  ]);
+});
+
+it('ignores web_search parts that have no output yet', () => {
+  expect(getSources(msg([searchPart(['https://a.com'], 'input-available')]))).toEqual([]);
+});
+
 it('falls back to the hostname when title is missing', () => {
   expect(getSources(msg([src('https://a.com/page')]))[0].title).toBe('a.com');
 });

@@ -1,6 +1,6 @@
 # B-AI
 
-B-AI is a personal AI assistant that runs on your own computer. Ask it anything and it answers. When facts matter, it searches Google and shows numbered sources you can click. Each answer ends with 2–3 follow-up suggestions, and your past chats are saved in the sidebar.
+B-AI is a personal AI assistant that runs on your own computer. Ask it anything and it answers. When facts matter, it searches the web (Tavily) and shows numbered sources you can click. Each answer ends with 2–3 follow-up suggestions, and your past chats are saved in the sidebar.
 
 It's free to run: it uses Google's Gemini free tier.
 
@@ -14,7 +14,14 @@ It's free to run: it uses Google's Gemini free tier.
    ```
 
    `.env.local` is never committed to git.
-3. **Install the packages:**
+3. **Optional: turn on web search with sources.** Get a free Tavily key at <https://app.tavily.com> (the free plan includes 1,000 searches a month) and add it to `.env.local`:
+
+   ```
+   TAVILY_API_KEY=tvly-your-key-here
+   ```
+
+   Without this key, B-AI still answers, just without web sources.
+4. **Install the packages:**
 
    ```
    npm install
@@ -33,6 +40,7 @@ Open <http://localhost:3000>.
 - **Free-tier limits:** Gemini's free tier allows only a limited number of requests per minute and per day. If you see "Free limit reached, try again in a minute.", wait and press **Retry**.
 - **Privacy:** on the free tier, Google may use what you send to improve its products. Don't paste confidential or sensitive data.
 - **Switching models:** change the one line in `lib/config.ts`.
+- **Web search limit:** Tavily's free plan allows 1,000 searches a month. When they run out, B-AI says so and answers without sources.
 - **Where chats are saved:** in your browser's storage. They won't appear in a different browser or on another computer.
 
 ## Scripts

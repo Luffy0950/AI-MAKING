@@ -1,0 +1,182 @@
+{
+  "app/api/chat/route.ts": {
+    "mtime": 1797842335.332074,
+    "seen": 1797843682.0356975,
+    "ast_hash": "4cf0310fe478b00c39999b86b106f050",
+    "semantic_hash": "4cf0310fe478b00c39999b86b106f050"
+  },
+  "app/globals.css": {
+    "mtime": 1797842132.965793,
+    "seen": 1797843682.0356975,
+    "ast_hash": "5d2493d53b1ced7e56fe2b33777db63d",
+    "semantic_hash": "5d2493d53b1ced7e56fe2b33777db63d"
+  },
+  "app/layout.tsx": {
+    "mtime": 1797842449.5101447,
+    "seen": 1797843682.0356975,
+    "ast_hash": "89617fc481f15149d355f2cf0b6a1a09",
+    "semantic_hash": "89617fc481f15149d355f2cf0b6a1a09"
+  },
+  "app/page.tsx": {
+    "mtime": 1797842132.9722426,
+    "seen": 1797843682.0356975,
+    "ast_hash": "bd834956c777eb2739e155875b6d5549",
+    "semantic_hash": "bd834956c777eb2739e155875b6d5549"
+  },
+  "components/Chat.tsx": {
+    "mtime": 1797842474.9139435,
+    "seen": 1797843682.0356975,
+    "ast_hash": "2ed9f185cce381e5f470e21a6113f11c",
+    "semantic_hash": "2ed9f185cce381e5f470e21a6113f11c"
+  },
+  "components/CodeBlock.tsx": {
+    "mtime": 1797842132.9722426,
+    "seen": 1797843682.0356975,
+    "ast_hash": "01890d409a838f4412223595e076878c",
+    "semantic_hash": "01890d409a838f4412223595e076878c"
+  },
+  "components/Message.tsx": {
+    "mtime": 1797842132.9722426,
+    "seen": 1797843682.0356975,
+    "ast_hash": "5f68f81110ba443a20c26ac6ce56ba8a",
+    "semantic_hash": "5f68f81110ba443a20c26ac6ce56ba8a"
+  },
+  "components/Sidebar.tsx": {
+    "mtime": 1797842450.5183032,
+    "seen": 1797843682.0356975,
+    "ast_hash": "52d759f1215f6a32b7ffd26fa300c8c7",
+    "semantic_hash": "52d759f1215f6a32b7ffd26fa300c8c7"
+  },
+  "components/Sources.tsx": {
+    "mtime": 1797842132.979575,
+    "seen": 1797843682.0356975,
+    "ast_hash": "e257021c768c2d9a53ce85016de467d4",
+    "semantic_hash": "e257021c768c2d9a53ce85016de467d4"
+  },
+  "components/SuggestionChips.tsx": {
+    "mtime": 1797842132.979575,
+    "seen": 1797843682.0356975,
+    "ast_hash": "4fd11632446ae97be7d87a429589d525",
+    "semantic_hash": "4fd11632446ae97be7d87a429589d525"
+  },
+  "eslint.config.mjs": {
+    "mtime": 1797842132.979575,
+    "seen": 1797843682.0356975,
+    "ast_hash": "dfa1f5f6a7037bf39dc510f30b180002",
+    "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
+  },
+  "lib/chat-store.test.ts": {
+    "mtime": 1797842132.9862306,
+    "seen": 1797843682.0356975,
+    "ast_hash": "5f5e2c8a6ff46a79875e318698723aea",
+    "semantic_hash": "5f5e2c8a6ff46a79875e318698723aea"
+  },
+  "lib/chat-store.ts": {
+    "mtime": 1797842132.9887438,
+    "seen": 1797843682.0356975,
+    "ast_hash": "cadd4f2d99036e53c270c8c20f284cc6",
+    "semantic_hash": "cadd4f2d99036e53c270c8c20f284cc6"
+  },
+  "lib/config.test.ts": {
+    "mtime": 1797842132.9887438,
+    "seen": 1797843682.0356975,
+    "ast_hash": "76e478d0f49d2c7d4b668261e2474257",
+    "semantic_hash": "76e478d0f49d2c7d4b668261e2474257"
+  },
+  "lib/config.ts": {
+    "mtime": 1797842338.154786,
+    "seen": 1797843682.0356975,
+    "ast_hash": "4a7246ed784c5017b89d42ccfc8f0577",
+    "semantic_hash": "4a7246ed784c5017b89d42ccfc8f0577"
+  },
+  "lib/errors.test.ts": {
+    "mtime": 1797842132.9922483,
+    "seen": 1797843682.0356975,
+    "ast_hash": "2ef9c6635b22311c479659dd50d66c1c",
+    "semantic_hash": "2ef9c6635b22311c479659dd50d66c1c"
+  },
+  "lib/errors.ts": {
+    "mtime": 1797842133.014346,
+    "seen": 1797843682.0356975,
+    "ast_hash": "feabb7932915500393c2d5a2713b4803",
+    "semantic_hash": "feabb7932915500393c2d5a2713b4803"
+  },
+  "lib/sources.test.ts": {
+    "mtime": 1797842133.016358,
+    "seen": 1797843682.0356975,
+    "ast_hash": "1b32720c8897485c68e3acb7da87ddc0",
+    "semantic_hash": "1b32720c8897485c68e3acb7da87ddc0"
+  },
+  "lib/sources.ts": {
+    "mtime": 1797842133.0181355,
+    "seen": 1797843682.0356975,
+    "ast_hash": "7ea511dd131e19453ad9d7d0b215c66a",
+    "semantic_hash": "7ea511dd131e19453ad9d7d0b215c66a"
+  },
+  "lib/suggestions.test.ts": {
+    "mtime": 1797842133.0224013,
+    "seen": 1797843682.0356975,
+    "ast_hash": "b6c2f5c1e23fe14a7fd196b34bd6b312",
+    "semantic_hash": "b6c2f5c1e23fe14a7fd196b34bd6b312"
+  },
+  "lib/suggestions.ts": {
+    "mtime": 1797842133.023401,
+    "seen": 1797843682.0356975,
+    "ast_hash": "3d16a6ca1c0aef0cc093ac8168570aa3",
+    "semantic_hash": "3d16a6ca1c0aef0cc093ac8168570aa3"
+  },
+  "lib/system-prompt.ts": {
+    "mtime": 1797842454.603967,
+    "seen": 1797843682.0356975,
+    "ast_hash": "0354e32c467d62939c82ee213ccc1ff7",
+    "semantic_hash": "0354e32c467d62939c82ee213ccc1ff7"
+  },
+  "next.config.ts": {
+    "mtime": 1797842133.0265734,
+    "seen": 1797843682.0356975,
+    "ast_hash": "59ace8843cd0f04a4328b2189aead87b",
+    "semantic_hash": "59ace8843cd0f04a4328b2189aead87b"
+  },
+  "package.json": {
+    "mtime": 1797842450.313219,
+    "seen": 1797843682.0356975,
+    "ast_hash": "0a50b132c339ca76f61e97dca276ca8b",
+    "semantic_hash": "0a50b132c339ca76f61e97dca276ca8b"
+  },
+  "tsconfig.json": {
+    "mtime": 1797842133.0445814,
+    "seen": 1797843682.0356975,
+    "ast_hash": "02fc19ad21338c2ab820a70136310db4",
+    "semantic_hash": "02fc19ad21338c2ab820a70136310db4"
+  },
+  "vitest.config.ts": {
+    "mtime": 1797842133.0468783,
+    "seen": 1797843682.0356975,
+    "ast_hash": "14f2a871c714d32a8ef87e4acf86e22a",
+    "semantic_hash": "14f2a871c714d32a8ef87e4acf86e22a"
+  },
+  "AGENTS.md": {
+    "mtime": 1797842132.9597034,
+    "seen": 1797843682.0356975,
+    "ast_hash": "52c86b72e163b3f31eb1ecba5472250d",
+    "semantic_hash": "52c86b72e163b3f31eb1ecba5472250d"
+  },
+  "README.md": {
+    "mtime": 1797842449.6010025,
+    "seen": 1797843682.0356975,
+    "ast_hash": "22204bbebcc2ff58911910c8f0839296",
+    "semantic_hash": "22204bbebcc2ff58911910c8f0839296"
+  },
+  "docs/superpowers/plans/2026-12-21-ai-assistant-phase1.md": {
+    "mtime": 1797840907.2326255,
+    "seen": 1797843682.0356975,
+    "ast_hash": "59e8dfcd6437f7e05a4fb70fdb0686fa",
+    "semantic_hash": "59e8dfcd6437f7e05a4fb70fdb0686fa"
+  },
+  "docs/superpowers/specs/2026-12-21-ai-assistant-design.md": {
+    "mtime": 1797840805.310907,
+    "seen": 1797843682.0356975,
+    "ast_hash": "28335ee85e99ee3f41c7d89d69ab45c5",
+    "semantic_hash": "28335ee85e99ee3f41c7d89d69ab45c5"
+  }
+}
