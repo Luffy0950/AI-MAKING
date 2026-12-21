@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Assistant
 
-## Getting Started
+A personal AI assistant that runs on your own computer. Ask it anything and it answers. When facts matter, it searches Google and shows numbered sources you can click. Each answer ends with 2–3 follow-up suggestions, and your past chats are saved in the sidebar.
 
-First, run the development server:
+It's free to run: it uses Google's Gemini free tier.
 
-```bash
+## Setup (one time)
+
+1. **Get a free Gemini API key:** go to <https://aistudio.google.com>, click **Get API key**, then **Create API key**, and copy the key.
+2. **Add the key:** copy `.env.local.example` to `.env.local`, then paste the key after the `=`:
+
+   ```
+   GOOGLE_GENERATIVE_AI_API_KEY=your-key-here
+   ```
+
+   `.env.local` is never committed to git.
+3. **Install the packages:**
+
+   ```
+   npm install
+   ```
+
+## Run
+
+```
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Things to know
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Free-tier limits:** Gemini's free tier allows only a limited number of requests per minute and per day. If you see "Free limit reached, try again in a minute.", wait and press **Retry**.
+- **Privacy:** on the free tier, Google may use what you send to improve its products. Don't paste confidential or sensitive data.
+- **Switching models:** change the one line in `lib/config.ts`.
+- **Where chats are saved:** in your browser's storage. They won't appear in a different browser or on another computer.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the app on localhost:3000 |
+| `npm test` | Run the unit tests |
+| `npm run lint` | Check code style |
+| `npm run build` | Production build |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Path | What it is |
+|---|---|
+| `app/api/chat/route.ts` | Backend: sends the chat to Gemini with Google Search turned on and streams the answer back |
+| `app/page.tsx` | The page: sidebar plus chat |
+| `components/` | Chat screen, messages, code blocks, sources, suggestion chips, sidebar |
+| `lib/` | Small tested helpers: suggestions parser, sources, chat storage, error messages, model config, system prompt |
+| `docs/superpowers/` | Design and build plan |
