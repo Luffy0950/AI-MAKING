@@ -1,0 +1,33 @@
+import { it, expect } from 'vitest';
+import { friendlyError, RATE_LIMIT_MESSAGE, API_KEY_MESSAGE, GENERIC_MESSAGE } from './errors';
+
+it('maps HTTP 429 to the rate-limit message', () => {
+  expect(friendlyError(Object.assign(new Error('Too Many Requests'), { statusCode: 429 }))).toBe(RATE_LIMIT_MESSAGE);
+});
+
+it('maps RESOURCE_EXHAUSTED to the rate-limit message', () => {
+  expect(friendlyError(new Error('{"status":"RESOURCE_EXHAUSTED"}'))).toBe(RATE_LIMIT_MESSAGE);
+});
+
+it('finds a 429 wrapped by retries (lastError / cause)', () => {
+  const inner = Object.assign(new Error('quota'), { statusCode: 429 });
+  expect(friendlyError(Object.assign(new Error('Failed after 3 attempts'), { lastError: inner }))).toBe(RATE_LIMIT_MESSAGE);
+  expect(friendlyError(new Error('wrapped', { cause: inner }))).toBe(RATE_LIMIT_MESSAGE);
+});
+
+it('maps a missing or invalid API key to the API-key message', () => {
+  const loadErr = Object.assign(new Error('Google Generative AI API key is missing.'), { name: 'AI_LoadAPIKeyError' });
+  expect(friendlyError(loadErr)).toBe(API_KEY_MESSAGE);
+  expect(friendlyError(new Error('API key not valid. Please pass a valid API key.'))).toBe(API_KEY_MESSAGE);
+});
+
+it('falls back to a generic message', () => {
+  expect(friendlyError(new Error('boom'))).toBe(GENERIC_MESSAGE);
+  expect(friendlyError(undefined)).toBe(GENERIC_MESSAGE);
+});
+
+it('uses the exact copy from the spec', () => {
+  expect(RATE_LIMIT_MESSAGE).toBe('Free limit reached, try again in a minute.');
+  expect(API_KEY_MESSAGE).toBe('Missing Gemini API key. Add GOOGLE_GENERATIVE_AI_API_KEY to .env.local and restart.');
+  expect(GENERIC_MESSAGE).toBe('Something went wrong. Please try again.');
+});
