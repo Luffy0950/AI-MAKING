@@ -1,6 +1,6 @@
 import { google } from '@ai-sdk/google';
 import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from 'ai';
-import { MODEL_ID } from '@/lib/config';
+import { MODEL_ID, WEB_SEARCH } from '@/lib/config';
 import { SYSTEM_PROMPT } from '@/lib/system-prompt';
 import { friendlyError } from '@/lib/errors';
 
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     model: google(MODEL_ID),
     instructions: SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
-    tools: { google_search: google.tools.googleSearch({}) },
+    tools: WEB_SEARCH ? { google_search: google.tools.googleSearch({}) } : undefined,
     abortSignal: req.signal,
   });
 
