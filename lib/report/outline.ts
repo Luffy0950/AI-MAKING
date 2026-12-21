@@ -4,7 +4,7 @@ const BlockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('paragraph'), text: z.string() }),
   z.object({ type: z.literal('bullets'), items: z.array(z.string()) }),
   z.object({ type: z.literal('numbered'), items: z.array(z.string()) }),
-  z.object({ type: z.literal('table'), columns: z.array(z.string()), rows: z.array(z.array(z.string())) }),
+  z.object({ type: z.literal('table'), columns: z.array(z.string()), rows: z.array(z.array(z.string())).describe('Each row is an array of cell strings, one per column, e.g. [["Mon", "Leak repair", "8"]].') }),
 ]);
 
 export const ReportOutlineSchema = z.object({
