@@ -1,0 +1,30 @@
+import { it, expect } from 'vitest';
+import type { UIMessage } from 'ai';
+import { getSources } from './sources';
+
+const msg = (parts: UIMessage['parts']): UIMessage => ({ id: 'm1', role: 'assistant', parts });
+const src = (url: string, title?: string) => ({ type: 'source-url' as const, sourceId: url, url, title });
+
+it('returns numbered sources in order', () => {
+  const m = msg([{ type: 'text', text: 'hi' }, src('https://a.com', 'A'), src('https://b.com/x', 'B')]);
+  expect(getSources(m)).toEqual([
+    { n: 1, url: 'https://a.com', title: 'A' },
+    { n: 2, url: 'https://b.com/x', title: 'B' },
+  ]);
+});
+
+it('lists a duplicate URL once and keeps numbering continuous', () => {
+  const m = msg([src('https://a.com', 'A'), src('https://a.com', 'A again'), src('https://b.com', 'B')]);
+  expect(getSources(m)).toEqual([
+    { n: 1, url: 'https://a.com', title: 'A' },
+    { n: 2, url: 'https://b.com', title: 'B' },
+  ]);
+});
+
+it('returns [] when there are only text parts', () => {
+  expect(getSources(msg([{ type: 'text', text: 'no search' }]))).toEqual([]);
+});
+
+it('falls back to the hostname when title is missing', () => {
+  expect(getSources(msg([src('https://a.com/page')]))[0].title).toBe('a.com');
+});
