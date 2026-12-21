@@ -11,6 +11,9 @@ type Props = {
 export function Sidebar({ chats, activeId, onSelect, onNew, onDelete }: Props) {
   return (
     <aside className="flex w-64 shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
+      <div className="px-4 pt-4 text-lg font-bold tracking-tight">
+        B<span className="text-blue-600">-AI</span>
+      </div>
       <button
         type="button"
         onClick={onNew}

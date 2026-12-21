@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Assistant",
-  description: "Personal AI assistant with web sources",
+  title: "B-AI",
+  description: "B-AI: your personal AI assistant",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

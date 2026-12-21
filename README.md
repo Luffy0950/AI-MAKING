@@ -1,6 +1,6 @@
-# AI Assistant
+# B-AI
 
-A personal AI assistant that runs on your own computer. Ask it anything and it answers. When facts matter, it searches Google and shows numbered sources you can click. Each answer ends with 2–3 follow-up suggestions, and your past chats are saved in the sidebar.
+B-AI is a personal AI assistant that runs on your own computer. Ask it anything and it answers. When facts matter, it searches Google and shows numbered sources you can click. Each answer ends with 2–3 follow-up suggestions, and your past chats are saved in the sidebar.
 
 It's free to run: it uses Google's Gemini free tier.
 

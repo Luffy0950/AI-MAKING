@@ -53,8 +53,8 @@ export function Chat({ id, initialMessages, onSave }: Props) {
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-6">
           {messages.length === 0 && (
             <div className="pt-24 text-center text-zinc-500">
-              <h1 className="mb-2 text-2xl font-semibold text-zinc-800 dark:text-zinc-200">What can I help with?</h1>
-              <p>Ask anything: facts with sources, explanations, step-by-step guides, code.</p>
+              <h1 className="mb-2 text-2xl font-semibold text-zinc-800 dark:text-zinc-200">Hi, I’m B-AI. What can I help with?</h1>
+              <p>Ask anything: explanations, ideas, step-by-step guides, code.</p>
             </div>
           )}
           {messages.map((m, i) => (
