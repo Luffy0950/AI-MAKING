@@ -3,30 +3,30 @@ import { parseSuggestions } from './suggestions';
 
 const full = 'Answer here.\n\n```suggestions\nShow me in Laravel\nAdd error handling\n```';
 
-it('splits body and suggestions', async () => {
+it('splits body and suggestions', () => {
   expect(parseSuggestions(full)).toEqual({
     body: 'Answer here.',
     suggestions: ['Show me in Laravel', 'Add error handling'],
   });
 });
 
-it('hides an unclosed block while streaming', async () => {
+it('hides an unclosed block while streaming', () => {
   expect(parseSuggestions('Answer.\n```suggestions\nShow me')).toEqual({ body: 'Answer.', suggestions: [] });
 });
 
-it('hides a half-streamed opening fence', async () => {
+it('hides a half-streamed opening fence', () => {
   expect(parseSuggestions('Answer.\n```sugg')).toEqual({ body: 'Answer.', suggestions: [] });
 });
 
-it('returns text unchanged when no block', async () => {
+it('returns text unchanged when no block', () => {
   expect(parseSuggestions('Just text')).toEqual({ body: 'Just text', suggestions: [] });
 });
 
-it('keeps at most 3, drops blank lines and leading "- " or "1. "', async () => {
+it('keeps at most 3, drops blank lines and leading "- " or "1. "', () => {
   const t = '```suggestions\n- a\n\n2. b\nc\nd\n```';
   expect(parseSuggestions(t).suggestions).toEqual(['a', 'b', 'c']);
 });
 
-it('leaves other code blocks alone', async () => {
+it('leaves other code blocks alone', () => {
   expect(parseSuggestions('```php\necho 1;\n```').body).toBe('```php\necho 1;\n```');
 });

@@ -24,7 +24,7 @@ const opts = (): LanguageModelV4CallOptions =>
   }) as never;
 const fresh = () => ({ now: () => 0, state: new Map<string, number>() });
 
-it('recognises quota and overload errors, including wrapped ones', async () => {
+it('recognises quota and overload errors, including wrapped ones', () => {
   expect(isQuotaError(quota)).toBe(true);
   expect(isQuotaError({ statusCode: 503 })).toBe(true);
   expect(isQuotaError(new Error('x', { cause: { message: 'RESOURCE_EXHAUSTED' } }))).toBe(true);

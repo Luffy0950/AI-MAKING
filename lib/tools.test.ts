@@ -24,7 +24,7 @@ const opts = { toolCallId: 't1', messages: [] } as const;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const run = (tool: any, input: unknown) => tool.execute(input, opts);
 
-it('has the report, table and calculate tools, and web_search only with a Tavily key', async () => {
+it('has the report, table and calculate tools, and web_search only with a Tavily key', () => {
   const t = buildTools({ files: [], googleSearch: false });
   expect(Object.keys(t).sort()).toEqual(['analyze_table', 'calculate', 'create_app', 'create_report']);
   expect(Object.keys(buildTools({ files: [], tavilyKey: 'k', googleSearch: false }))).toContain('web_search');

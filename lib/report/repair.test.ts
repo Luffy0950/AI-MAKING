@@ -2,7 +2,7 @@ import { it, expect } from 'vitest';
 import { repairReportInput } from './repair';
 import { ReportOutlineSchema } from './outline';
 
-it('maps sloppy block type names to the real ones', async () => {
+it('maps sloppy block type names to the real ones', () => {
   const fixed = repairReportInput({
     title: 'R',
     sections: [
@@ -27,7 +27,7 @@ it('maps sloppy block type names to the real ones', async () => {
   ]);
 });
 
-it('turns numbers in tables, items and meta into strings', async () => {
+it('turns numbers in tables, items and meta into strings', () => {
   const fixed = repairReportInput({
     title: 'R',
     meta: [{ label: 'Hours', value: 14 }],
@@ -36,12 +36,12 @@ it('turns numbers in tables, items and meta into strings', async () => {
   expect(ReportOutlineSchema.safeParse(fixed).success).toBe(true);
 });
 
-it('leaves input it cannot understand alone', async () => {
+it('leaves input it cannot understand alone', () => {
   expect(repairReportInput('nope')).toBe('nope');
   expect(repairReportInput({ title: 'R' })).toEqual({ title: 'R' });
 });
 
-it('splits a row sent as one string when it splits into exactly one cell per column', async () => {
+it('splits a row sent as one string when it splits into exactly one cell per column', () => {
   const fixed = repairReportInput({
     title: 'R',
     sections: [{ heading: 'A', blocks: [{ columns: ['Day', 'Task', 'Hours'], rows: ['Mon,Fixed leak at Dao,8', 'Tue | Meeting | 6', 'Wed, paid ₱1,250, 2'] }] }],
@@ -53,7 +53,7 @@ it('splits a row sent as one string when it splits into exactly one cell per col
   expect(b.rows[2]).toEqual(['Wed, paid ₱1,250, 2']); // ambiguous: left whole so validation asks the model to fix it
 });
 
-it('unwraps rows nested one level too deep', async () => {
+it('unwraps rows nested one level too deep', () => {
   const fixed = repairReportInput({
     title: 'R',
     sections: [{ heading: 'A', blocks: [{ type: 'table', columns: ['Day', 'Hours'], rows: [[['Mon', '8'], ['Tue', 6]]] }] }],
@@ -61,7 +61,7 @@ it('unwraps rows nested one level too deep', async () => {
   expect(ReportOutlineSchema.parse(fixed).sections[0].blocks[0]).toEqual({ type: 'table', columns: ['Day', 'Hours'], rows: [['Mon', '8'], ['Tue', '6']] });
 });
 
-it('parses sections (or blocks) sent as a JSON string', async () => {
+it('parses sections (or blocks) sent as a JSON string', () => {
   const fixed = repairReportInput({
     title: 'R',
     sections: JSON.stringify([{ heading: 'A', blocks: JSON.stringify([{ type: 'p', text: 'x' }]) }]),

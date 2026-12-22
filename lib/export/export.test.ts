@@ -36,19 +36,19 @@ const outline: ReportOutline = {
   ],
 };
 
-it('uses Letter paper with 1-inch margins', async () => {
+it('uses Letter paper with 1-inch margins', () => {
   expect(PAGE).toEqual({ widthIn: 8.5, heightIn: 11, marginIn: 1 });
   expect(BLANK).toBe('________________');
 });
 
-it('pads short rows and cuts long ones', async () => {
+it('pads short rows and cuts long ones', () => {
   expect(normalizeRows(['a', 'b', 'c'], [['1'], ['1', '2', '3', '4']])).toEqual([
     ['1', '', ''],
     ['1', '2', '3'],
   ]);
 });
 
-it('makes safe, unique Excel sheet names', async () => {
+it('makes safe, unique Excel sheet names', () => {
   const names = sheetNames(['Costs / Repairs?', 'Costs / Repairs?', 'x'.repeat(40)]);
   expect(names[0]).toBe('Costs - Repairs');
   expect(names[1]).toBe('Costs - Repairs (2)');
