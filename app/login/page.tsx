@@ -2,7 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { signIn } from '@/lib/chats-client';
+import { Wordmark } from '@/components/icons';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -25,11 +27,11 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex h-screen items-center justify-center">
-      <form onSubmit={submit} className="flex w-80 flex-col gap-3">
-        <div className="text-2xl font-bold tracking-tight">
-          B<span className="text-blue-600">-AI</span>
-        </div>
+    <main className="flex h-screen items-center justify-center bg-[#f3f4f7] dark:bg-slate-950">
+      <form onSubmit={submit} className="flex w-80 flex-col gap-3 rounded-3xl bg-white p-8 shadow-xl shadow-slate-900/5 ring-1 ring-slate-900/5 dark:bg-slate-900">
+        <Link href="/welcome" className="w-fit text-4xl leading-none" aria-label="B-AI home">
+          <Wordmark />
+        </Link>
         <h1 className="text-sm text-zinc-500">Sign in to continue</h1>
         <label className="flex flex-col gap-1 text-sm">
           Username
@@ -39,7 +41,7 @@ export default function LoginPage() {
             autoComplete="username"
             autoFocus
             required
-            className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+            className="rounded-xl border border-zinc-300 bg-transparent px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -50,7 +52,7 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             required
-            className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+            className="rounded-xl border border-zinc-300 bg-transparent px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700"
           />
         </label>
         {error && (
@@ -61,7 +63,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="mt-1 min-h-11 rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>

@@ -7,6 +7,8 @@ import { Message } from './Message';
 import { AttachmentBar } from './AttachmentBar';
 import { ACCEPT, checkFiles } from '@/lib/files/accept';
 import { appVersions, latestAppId, reportVersions } from '@/lib/report/versions';
+import { greeting } from '@/lib/greeting';
+import { ArrowUpIcon, BMark, PlusIcon, StopIcon } from './icons';
 
 const PRIVACY_NOTE = "Free tier: don't paste confidential or sensitive data.";
 function goTo(path: string) {
@@ -54,9 +56,11 @@ type Props = {
   initialMessages: UIMessage[];
   /** Called after each finished response with the full conversation. */
   onSave: (id: string, messages: UIMessage[]) => void;
+  /** Shown in the greeting on an empty chat. */
+  userName: string;
 };
 
-export function Chat({ id, initialMessages, onSave }: Props) {
+export function Chat({ id, initialMessages, onSave, userName }: Props) {
   const { messages, sendMessage, status, stop, error, regenerate, clearError } = useChat({
     id,
     messages: initialMessages,
@@ -117,6 +121,85 @@ export function Chat({ id, initialMessages, onSave }: Props) {
 
   const lastAssistantIndex = messages.findLastIndex((m) => m.role === 'assistant');
 
+  const empty = messages.length === 0;
+  const canSend = Boolean(input.trim()) || pending.length > 0;
+  const composer = (
+    <div>
+      {error && (
+        <div className="mb-2 flex items-center justify-between rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+          <span>{error.message}</span>
+          <button type="button" onClick={() => regenerate()} className="ml-3 font-medium underline">
+            Retry
+          </button>
+        </div>
+      )}
+      <AttachmentBar files={pending} onRemove={(i) => setPending((p) => p.filter((_, j) => j !== i))} error={fileError} />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(input);
+        }}
+        className="rounded-3xl bg-[#f1f3f7] p-3 ring-1 ring-slate-900/5 transition focus-within:bg-white focus-within:shadow-lg focus-within:shadow-blue-900/5 focus-within:ring-blue-500/40 dark:bg-slate-800 dark:focus-within:bg-slate-800"
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept={ACCEPT}
+          className="hidden"
+          onChange={(e) => {
+            addFiles(e.target.files);
+            e.target.value = '';
+          }}
+        />
+        <label htmlFor={`ask-${id}`} className="sr-only">
+          Message B-AI
+        </label>
+        <textarea
+          id={`ask-${id}`}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={onKeyDown}
+          rows={empty ? 3 : 1}
+          placeholder="Ask anything..."
+          className="block max-h-48 w-full resize-none bg-transparent px-2 py-1 text-base text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
+        />
+        <div className="mt-2 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={busy}
+            aria-label="Attach files"
+            title="Attach PDF, Word, Excel, CSV or text files"
+            className="grid size-10 place-items-center rounded-full text-slate-600 ring-1 ring-slate-300 transition hover:bg-white hover:text-blue-600 hover:ring-blue-400 disabled:opacity-40 dark:text-slate-300 dark:ring-slate-600 dark:hover:bg-slate-700"
+          >
+            <PlusIcon size={20} />
+          </button>
+          {busy ? (
+            <button
+              type="button"
+              onClick={() => stop()}
+              aria-label="Stop answering"
+              className="grid size-10 place-items-center rounded-full bg-slate-800 text-white transition hover:bg-slate-700"
+            >
+              <StopIcon size={18} />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!canSend}
+              aria-label="Send"
+              className="grid size-10 place-items-center rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 disabled:bg-slate-300 disabled:shadow-none dark:disabled:bg-slate-600"
+            >
+              <ArrowUpIcon size={20} />
+            </button>
+          )}
+        </div>
+      </form>
+      <p className="mt-2 text-center text-xs text-slate-500">{PRIVACY_NOTE}</p>
+    </div>
+  );
+
   return (
     <section
       className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${dragging ? 'ring-2 ring-inset ring-blue-500' : ''}`}
@@ -135,92 +218,42 @@ export function Chat({ id, initialMessages, onSave }: Props) {
           Drop files to attach
         </div>
       )}
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-          {messages.length === 0 && (
-            <div className="pt-24 text-center text-zinc-500">
-              <h1 className="mb-2 text-2xl font-semibold text-zinc-800 dark:text-zinc-200">Hi, I’m B-AI. What can I help with?</h1>
-              <p>Ask anything: explanations, ideas, step-by-step guides, code.</p>
-              <p className="mt-1">Attach Excel, CSV, PDF or Word files, or ask for a report you can download.</p>
-            </div>
-          )}
-          {messages.map((m, i) => (
-            <Message
-              key={m.id}
-              message={m}
-              showSuggestions={i === lastAssistantIndex && !busy}
-              onSuggestion={send}
-              versions={versions}
-              // Only the answer being written now: while a new question is sent, the last answer is finished.
-              live={busy && i === messages.length - 1 && m.role === 'assistant'}
-              latestAppId={newestApp}
-            />
-          ))}
-          {status === 'submitted' && <p className="text-sm text-zinc-500">Thinking…</p>}
-          <div ref={bottomRef} />
+      {empty ? (
+        <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-16">
+          <div className="chat-hello w-full max-w-3xl">
+            <h1 className="mb-8 flex items-center justify-center gap-3 text-center text-3xl font-bold tracking-tight text-slate-800 sm:text-4xl dark:text-slate-100">
+              <BMark size={44} className="shrink-0 drop-shadow-sm" />
+              {greeting(new Date().getHours(), userName)}
+            </h1>
+            {composer}
+            <p className="mt-4 text-center text-sm text-slate-500">
+              Attach Excel, CSV, PDF or Word files, or ask for a report or a small app.
+            </p>
+          </div>
         </div>
-      </div>
-
-      <div className="border-t border-zinc-200 dark:border-zinc-800">
-        <div className="mx-auto max-w-3xl px-4 py-3">
-          {error && (
-            <div className="mb-2 flex items-center justify-between rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-              <span>{error.message}</span>
-              <button type="button" onClick={() => regenerate()} className="ml-3 font-medium underline">
-                Retry
-              </button>
+      ) : (
+        <>
+          <div className="flex-1 overflow-y-auto">
+            <div className="mx-auto max-w-3xl space-y-6 px-4 py-6">
+              {messages.map((m, i) => (
+                <Message
+                  key={m.id}
+                  message={m}
+                  showSuggestions={i === lastAssistantIndex && !busy}
+                  onSuggestion={send}
+                  versions={versions}
+                  // Only the answer being written now: while a new question is sent, the last answer is finished.
+                  live={busy && i === messages.length - 1 && m.role === 'assistant'}
+                  latestAppId={newestApp}
+                />
+              ))}
+              {status === 'submitted' && <p className="text-sm text-zinc-500">Thinking…</p>}
+              <div ref={bottomRef} />
             </div>
-          )}
-          <AttachmentBar files={pending} onRemove={(i) => setPending((p) => p.filter((_, j) => j !== i))} error={fileError} />
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(input);
-            }}
-            className="flex items-end gap-2"
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              multiple
-              accept={ACCEPT}
-              className="hidden"
-              onChange={(e) => {
-                addFiles(e.target.files);
-                e.target.value = '';
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={busy}
-              aria-label="Attach files"
-              title="Attach PDF, Word, Excel, CSV or text files"
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-zinc-600 hover:border-blue-500 hover:text-blue-600 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300"
-            >
-              📎
-            </button>
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={onKeyDown}
-              rows={1}
-              placeholder="Ask anything..."
-              className="max-h-48 flex-1 resize-none rounded-xl border border-zinc-300 bg-transparent px-3 py-2 outline-none focus:border-blue-500 dark:border-zinc-700"
-            />
-            {busy ? (
-              <button type="button" onClick={() => stop()} className="rounded-xl bg-zinc-700 px-4 py-2 text-white">
-                Stop
-              </button>
-            ) : (
-              <button type="submit" disabled={!input.trim() && pending.length === 0} className="rounded-xl bg-blue-600 px-4 py-2 text-white disabled:opacity-40">
-                Send
-              </button>
-            )}
-          </form>
-          <p className="mt-1.5 text-xs text-zinc-500">{PRIVACY_NOTE}</p>
-        </div>
-      </div>
+          </div>
+          <div className="mx-auto w-full max-w-3xl px-4 pb-4">{composer}</div>
+        </>
+      )}
     </section>
   );
 }
