@@ -68,7 +68,7 @@ Open <http://localhost:3000>.
 - **Switching models:** change the one line in `lib/config.ts` (`MODEL_ID` for Gemini, backups in `lib/backups.ts`).
 - **Backup AI and PDFs:** the backup can't read PDFs directly, so B-AI gives it the PDF's text. Scanned PDFs (pictures of pages) can't be read by the backup; wait a minute and try again with Gemini.
 - **Web search limit:** Tavily's free plan allows 1,000 searches a month. When they run out, B-AI says so and answers without sources.
-- **Where chats are saved:** in your browser's storage. They won't appear in a different browser or on another computer.
+- **Where chats are saved:** per account, on the office PC (see "Using B-AI at the office" below). Sign in from any computer to see your chats.
 
 ## Using B-AI at the office
 
@@ -80,7 +80,7 @@ B-AI can run on one office PC so co-workers sign in from their own computers and
 npm run user:add -- --admin yourname "Your Name"
 ```
 
-It prints a starting password once. Sign in with it; B-AI asks you to choose a new one. After that, add co-workers from the Admin screen. Each gets a generated starting password to pass on.
+It prints a starting password once. Keep it for step 2.
 
 **2. Start it for the network.**
 
@@ -90,6 +90,8 @@ npm start -- -H 0.0.0.0 -p 3000
 ```
 
 The `.env.local` keys (`GOOGLE_GENERATIVE_AI_API_KEY` and the others you set up earlier) must be on this PC; everyone shares them.
+
+Once it is running, open it in a browser and sign in with the starting password from step 1; B-AI asks you to choose a new one. After that, add co-workers from the Admin screen. Each gets a generated starting password to pass on.
 
 **3. Let others reach it.**
 

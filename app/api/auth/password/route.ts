@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const problem = passwordProblem(next);
   if (problem) return Response.json({ error: problem }, { status: 400 });
   if (next === current) {
-    return Response.json({ error: 'Choose a password different from your starting one.' }, { status: 400 });
+    return Response.json({ error: 'Choose a password different from your current one.' }, { status: 400 });
   }
   setPassword(db, auth.id, next, false);
   const token = createSession(db, auth.id);

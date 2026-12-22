@@ -19,9 +19,25 @@ it('keeps only the chats that failed to save', async () => {
     seen.push(c.id);
     if (c.id === 'b') throw new Error('nope');
   });
-  expect(seen).toEqual(['a', 'b', 'c']);
+  expect(seen).toEqual(['c', 'b', 'a']);
   expect(result).toEqual({ moved: 2, failed: 1 });
   expect(listChats().map((c) => c.id)).toEqual(['b']);
+});
+
+it('saves oldest first so the newest chat ends up on top', async () => {
+  const seen: number[] = [];
+  await importLocalChats(async (c) => {
+    seen.push(c.updatedAt);
+  });
+  expect(seen).toEqual([1, 2, 3]);
+});
+
+it('saves oldest first so the newest chat ends up on top', async () => {
+  const seen: number[] = [];
+  await importLocalChats(async (c) => {
+    seen.push(c.updatedAt);
+  });
+  expect(seen).toEqual([1, 2, 3]);
 });
 
 it('leaves an empty list when everything saved', async () => {

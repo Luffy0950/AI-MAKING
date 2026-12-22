@@ -240,11 +240,11 @@ export default function AdminPage() {
                 <td className="py-2">{u.role === 'admin' ? 'Admin' : 'User'}</td>
                 <td className="py-2">{u.disabled ? 'Disabled' : 'Active'}</td>
                 <td className="flex flex-wrap justify-end gap-2 py-2">
-                  <button type="button" disabled={acting} onClick={() => void act(u, 'reset')} className={smallBtn}>
-                    Reset password
-                  </button>
                   {!self && (
                     <>
+                      <button type="button" disabled={acting} onClick={() => void act(u, 'reset')} className={smallBtn}>
+                        Reset password
+                      </button>
                       <button type="button" disabled={acting} onClick={() => void act(u, u.disabled ? 'enable' : 'disable')} className={smallBtn}>
                         {u.disabled ? 'Enable' : 'Disable'}
                       </button>

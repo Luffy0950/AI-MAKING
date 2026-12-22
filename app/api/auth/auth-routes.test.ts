@@ -94,7 +94,7 @@ describe('password change', () => {
     const cookie = await setup('gus');
     const res = await changePassword(post({ current: 'startpass1', next: 'startpass1' }, cookie));
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toBe('Choose a password different from your starting one.');
+    expect((await res.json()).error).toBe('Choose a password different from your current one.');
   });
   it('changes it, swaps the session', async () => {
     const cookie = await setup('hal');

@@ -22,7 +22,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (action === 'role' && role !== 'admin' && role !== 'user') {
     return Response.json({ error: 'Invalid role.' }, { status: 400 });
   }
-  if (id === auth.id && (action === 'disable' || action === 'role')) {
+  if (id === auth.id && (action === 'disable' || action === 'role' || action === 'reset')) {
     return Response.json({ error: 'You can’t do that to your own account.' }, { status: 400 });
   }
   const db = getDb();

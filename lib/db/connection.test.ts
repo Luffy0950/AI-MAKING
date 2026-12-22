@@ -33,6 +33,14 @@ describe('openDb', () => {
     expect(pragma(openDb(':memory:'), 'foreign_keys')).toBe(1);
   });
 
+  it('waits for a busy database instead of failing', () => {
+    expect(pragma(openDb(':memory:'), 'busy_timeout')).toBe(5000);
+  });
+
+  it('waits for a busy database instead of failing', () => {
+    expect(pragma(openDb(':memory:'), 'busy_timeout')).toBe(5000);
+  });
+
   it('creates a missing folder and uses WAL for files', () => {
     const dir = join(tmpdir(), `b-ai-test-${Math.random().toString(36).slice(2)}`);
     const file = join(dir, 'x.db');

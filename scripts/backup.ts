@@ -1,3 +1,7 @@
+import { existsSync } from 'node:fs';
+
+if (existsSync('.env.local')) process.loadEnvFile('.env.local');
+
 import { getDb } from '../lib/db/connection';
 import { backupDb } from '../lib/db/backup';
 

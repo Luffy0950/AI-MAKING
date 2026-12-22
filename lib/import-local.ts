@@ -12,7 +12,7 @@ export async function importLocalChats(
 ): Promise<{ moved: number; failed: number }> {
   const saved: string[] = [];
   let failed = 0;
-  for (const chat of listChats()) {
+  for (const chat of listChats().reverse()) {
     try {
       await save(chat);
       saved.push(chat.id);

@@ -86,6 +86,22 @@ describe('admin routes', () => {
     expect((await list(new Request('http://x', { headers: { cookie } }))).status).toBe(401);
   });
 
+  it('refuses to reset your own account', async () => {
+    const res = await patch(pat(adminCookie, { action: 'reset' }), ctx(adminId));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'You can’t do that to your own account.' });
+    expect(login(db, limiter(), 'boss', 'password1').ok).toBe(true);
+    expect((await list(new Request('http://x', { headers: { cookie: adminCookie } }))).status).toBe(200);
+  });
+
+  it('refuses to reset your own account', async () => {
+    const res = await patch(pat(adminCookie, { action: 'reset' }), ctx(adminId));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'You can’t do that to your own account.' });
+    expect(login(db, limiter(), 'boss', 'password1').ok).toBe(true);
+    expect((await list(new Request('http://x', { headers: { cookie: adminCookie } }))).status).toBe(200);
+  });
+
   it('disable, enable and role', async () => {
     const { user, password } = await newMaria();
     const cookie = `${SESSION_COOKIE}=${createSession(db, user.id)}`;
