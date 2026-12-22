@@ -40,23 +40,22 @@ export default function Home() {
     [router],
   );
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const me = await fetchMe();
-        if (cancelled) return;
-        setUser(me);
-        setActiveId(newId());
-        setChats(await fetchChats());
-      } catch (err) {
-        if (!handleAuth(err)) setNotice(err instanceof Error ? err.message : 'Could not load your chats.');
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
+  const start = useCallback(async () => {
+    setNotice('');
+    try {
+      const me = await fetchMe();
+      setUser(me);
+      setActiveId((id) => id || newId());
+      setChats(await fetchChats());
+    } catch (err) {
+      if (!handleAuth(err)) setNotice(err instanceof Error ? err.message : 'Could not load your chats.');
+    }
   }, [handleAuth]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time load of the account and chats after mount
+    void start();
+  }, [start]);
 
   async function refresh() {
     try {
@@ -107,6 +106,18 @@ export default function Home() {
     router.replace('/login');
   }
 
+  if (!user && notice) {
+    return (
+      <main className="flex h-screen flex-col items-center justify-center gap-3 text-sm">
+        <p role="alert" className="text-red-600">
+          {notice}
+        </p>
+        <button type="button" onClick={() => void start()} className="rounded-lg border border-zinc-300 px-3 py-2 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900">
+          Try again
+        </button>
+      </main>
+    );
+  }
   if (!user) return <main className="flex h-screen items-center justify-center text-sm text-zinc-500">Loading…</main>;
 
   return (
