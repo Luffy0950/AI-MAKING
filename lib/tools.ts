@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { ReportOutlineSchema, validateOutline } from './report/outline';
 import { analyzeTable, calculate, type ParsedFile } from './report/math';
 import { tavilySearch } from './tavily';
+import { AppSchema, validateApp } from './app/schema';
 
 const CALC_OPS = ['sum', 'average', 'min', 'max', 'count'] as const;
 
@@ -18,6 +19,15 @@ export function buildTools({ files, tavilyKey, googleSearch }: BuildToolsOptions
       inputSchema: ReportOutlineSchema,
       execute: async (outline) => {
         const problems = validateOutline(outline);
+        return problems.length ? { ok: false as const, problems } : { ok: true as const };
+      },
+    }),
+    create_app: tool({
+      description:
+        'Build a small working app or program the user can preview, copy and download. Use it for ANY request to build, make or create an app, program, calculator, game, tool or system. Put the complete single file in code; do not repeat the code in chat.',
+      inputSchema: AppSchema,
+      execute: async (app) => {
+        const problems = validateApp(app);
         return problems.length ? { ok: false as const, problems } : { ok: true as const };
       },
     }),

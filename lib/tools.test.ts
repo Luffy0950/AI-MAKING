@@ -26,7 +26,7 @@ const run = (tool: any, input: unknown) => tool.execute(input, opts);
 
 it('has the report, table and calculate tools, and web_search only with a Tavily key', () => {
   const t = buildTools({ files: [], googleSearch: false });
-  expect(Object.keys(t).sort()).toEqual(['analyze_table', 'calculate', 'create_report']);
+  expect(Object.keys(t).sort()).toEqual(['analyze_table', 'calculate', 'create_app', 'create_report']);
   expect(Object.keys(buildTools({ files: [], tavilyKey: 'k', googleSearch: false }))).toContain('web_search');
   expect(Object.keys(buildTools({ files: [], googleSearch: true }))).toContain('google_search');
 });
@@ -49,4 +49,13 @@ it('analyze_table sums an attached sheet', async () => {
 it('calculate adds plain values', async () => {
   const t = buildTools({ files: [], googleSearch: false });
   expect(await run(t.calculate, { operation: 'sum', values: [8, 6] })).toEqual({ result: 14 });
+});
+
+it('create_app accepts a valid app and reports problems for empty code', async () => {
+  const t = buildTools({ files: [], googleSearch: false });
+  const app = { title: 'Calc', language: 'python', filename: 'calc.py', code: 'print(1)', summary: 's' };
+  expect(await run(t.create_app, app)).toEqual({ ok: true });
+  const out = await run(t.create_app, { ...app, code: '' });
+  expect(out.ok).toBe(false);
+  expect(out.problems.length).toBeGreaterThan(0);
 });
