@@ -23,13 +23,17 @@ It's free to run: it uses Google's Gemini free tier.
    ```
 
    Without this key, B-AI still answers, just without web sources.
-   **Optional: a backup AI for when Gemini's free limit runs out.** Get a free OpenRouter key at <https://openrouter.ai> (no credit card; set the key's credit limit to $1 so it can never spend money) and add it:
+   **Optional: backup AIs for when Gemini's free limit runs out.** When Gemini says "free limit reached", B-AI answers the same message with the first backup that works, and a small note under the answer says which one. Each is free; add any you like to `.env.local`:
 
-   ```
-   OPENROUTER_API_KEY=sk-or-your-key-here
-   ```
+   | Backup | Where to get the key | Line in `.env.local` |
+   |---|---|---|
+   | GitHub Models | <https://github.com/settings/personal-access-tokens> → fine-grained token with **Models: read** | `GITHUB_MODELS_TOKEN=` |
+   | Groq | <https://console.groq.com> → API Keys | `GROQ_API_KEY=` |
+   | Cerebras | <https://cloud.cerebras.ai> → API Keys | `CEREBRAS_API_KEY=` |
+   | OpenRouter | <https://openrouter.ai> → Keys (set a $1 credit limit) | `OPENROUTER_API_KEY=` |
+   | Cloudflare Workers AI | <https://dash.cloudflare.com> → AI → Workers AI → use REST API | `CLOUDFLARE_API_TOKEN=` and `CLOUDFLARE_ACCOUNT_ID=` |
 
-   B-AI only uses OpenRouter's free models. When Gemini says "free limit reached", B-AI answers the same message with OpenRouter instead, and a small note under the answer says so. For about a minute after that, it keeps using OpenRouter, then tries Gemini again.
+   They're tried in that order. A backup that's busy or out of quota is skipped for about a minute. Models and order are in `lib/backups.ts`.
 4. **Install the packages:**
 
    ```
@@ -62,7 +66,7 @@ Open <http://localhost:3000>.
 
 - **Free-tier limits:** Gemini's free tier allows only a limited number of requests per minute and per day. If you see "Free limit reached, try again in a minute.", wait and press **Retry**.
 - **Privacy:** on the free tier, Google may use what you send to improve its products. Don't paste confidential or sensitive data.
-- **Switching models:** change the one line in `lib/config.ts` (`MODEL_ID` for Gemini, `BACKUP_MODEL_ID` for OpenRouter).
+- **Switching models:** change the one line in `lib/config.ts` (`MODEL_ID` for Gemini, backups in `lib/backups.ts`).
 - **Backup AI and PDFs:** the backup can't read PDFs directly, so B-AI gives it the PDF's text. Scanned PDFs (pictures of pages) can't be read by the backup; wait a minute and try again with Gemini.
 - **Web search limit:** Tavily's free plan allows 1,000 searches a month. When they run out, B-AI says so and answers without sources.
 - **Where chats are saved:** in your browser's storage. They won't appear in a different browser or on another computer.

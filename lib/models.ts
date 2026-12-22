@@ -3,8 +3,8 @@ import type { LanguageModelV4, LanguageModelV4CallOptions, LanguageModelV4Prompt
 /** How long to skip the primary model after it says its quota is used up. */
 export const COOLDOWN_MS = 60_000;
 
-/** Shared across requests so later messages go straight to the backup during the cooldown. */
-const sharedState = { until: 0 };
+/** Cooldown end time per model, shared across requests so later messages skip a model that is out of quota. */
+const sharedState = new Map<string, number>();
 
 /** True for "free limit reached" (429) and "overloaded" (503) errors, anywhere in the cause chain. */
 export function isQuotaError(error: unknown): boolean {
@@ -17,43 +17,68 @@ export function isQuotaError(error: unknown): boolean {
   return false;
 }
 
+export type Backup = { label: string; model: LanguageModelV4 };
+
 type FallbackOptions = {
-  /** Called once each time the backup answers instead of the primary. */
-  onSwitch?: () => void;
-  /** Rewrites the prompt for the backup, e.g. PDFs → extracted text. */
+  /** Called with the backup's label each time a backup answers instead of the primary. */
+  onSwitch?: (label: string) => void;
+  /** Rewrites the prompt for backups, e.g. PDFs → extracted text. Runs once per step. */
   toBackupPrompt?: (prompt: LanguageModelV4Prompt) => Promise<LanguageModelV4Prompt>;
   now?: () => number;
-  state?: { until: number };
+  state?: Map<string, number>;
 };
 
+const keyOf = (m: LanguageModelV4) => `${m.provider}:${m.modelId}`;
+
 /**
- * A model that calls `primary`, and when it is out of free quota (or overloaded), immediately runs the same
- * step on `backup`. Provider-only tools (like Gemini's Google Search) are dropped for the backup.
+ * A model that calls `primary`; when it is out of free quota (or overloaded), the same step runs on each
+ * backup in order until one works. A backup that fails for any reason is skipped; a model that reports a
+ * quota error is skipped for COOLDOWN_MS. Provider-only tools (like Gemini's Google Search) are dropped
+ * for backups. If everything fails, the primary's error is thrown.
  */
-export function withFallback(
+export function withFallbacks(
   primary: LanguageModelV4,
-  backup: LanguageModelV4 | undefined,
+  backups: Backup[],
   { onSwitch, toBackupPrompt, now = Date.now, state = sharedState }: FallbackOptions = {},
 ): LanguageModelV4 {
-  async function forBackup(options: LanguageModelV4CallOptions): Promise<LanguageModelV4CallOptions> {
-    onSwitch?.();
-    return {
-      ...options,
-      prompt: toBackupPrompt ? await toBackupPrompt(options.prompt) : options.prompt,
-      tools: options.tools?.filter((t) => t.type === 'function'),
-    };
-  }
+  const cooling = (m: LanguageModelV4) => now() < (state.get(keyOf(m)) ?? 0);
+  const cool = (m: LanguageModelV4) => state.set(keyOf(m), now() + COOLDOWN_MS);
 
   async function run<T>(call: (m: LanguageModelV4, o: LanguageModelV4CallOptions) => PromiseLike<T>, options: LanguageModelV4CallOptions) {
-    if (backup && now() < state.until) return call(backup, await forBackup(options));
-    try {
-      return await call(primary, options);
-    } catch (error) {
-      if (!backup || !isQuotaError(error)) throw error;
-      console.warn(`[models] ${primary.modelId} unavailable (quota/overload); using ${backup.modelId}`);
-      state.until = now() + COOLDOWN_MS;
-      return call(backup, await forBackup(options));
+    let firstError: unknown;
+    const triedPrimary = !backups.length || !cooling(primary);
+    if (triedPrimary) {
+      try {
+        return await call(primary, options);
+      } catch (error) {
+        if (!backups.length || !isQuotaError(error)) throw error;
+        cool(primary);
+        firstError = error;
+      }
     }
+
+    let backupOptions: LanguageModelV4CallOptions | undefined;
+    for (const { label, model } of backups) {
+      if (cooling(model)) continue;
+      backupOptions ??= {
+        ...options,
+        prompt: toBackupPrompt ? await toBackupPrompt(options.prompt) : options.prompt,
+        tools: options.tools?.filter((t) => t.type === 'function'),
+      };
+      try {
+        const result = await call(model, backupOptions);
+        onSwitch?.(label);
+        return result;
+      } catch (error) {
+        console.warn(`[models] backup ${label} failed: ${(error as Error)?.message ?? error}`);
+        if (isQuotaError(error)) cool(model);
+        firstError ??= error;
+      }
+    }
+    // Every backup failed or was cooling down: if the primary was skipped, give it one more try
+    // (its error, e.g. "free limit reached", is the clearest one to show).
+    if (!triedPrimary) return call(primary, options);
+    throw firstError;
   }
 
   return {

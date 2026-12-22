@@ -60,3 +60,11 @@ it('unwraps rows nested one level too deep', () => {
   });
   expect(ReportOutlineSchema.parse(fixed).sections[0].blocks[0]).toEqual({ type: 'table', columns: ['Day', 'Hours'], rows: [['Mon', '8'], ['Tue', '6']] });
 });
+
+it('parses sections (or blocks) sent as a JSON string', () => {
+  const fixed = repairReportInput({
+    title: 'R',
+    sections: JSON.stringify([{ heading: 'A', blocks: JSON.stringify([{ type: 'p', text: 'x' }]) }]),
+  });
+  expect(ReportOutlineSchema.parse(fixed).sections[0].blocks[0]).toEqual({ type: 'paragraph', text: 'x' });
+});

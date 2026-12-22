@@ -1,5 +1,4 @@
 import { google } from '@ai-sdk/google';
-import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -8,13 +7,14 @@ import {
   toUIMessageStream,
   type UIMessage,
 } from 'ai';
-import { BACKUP_LABEL, BACKUP_MODEL_ID, MODEL_ID, WEB_SEARCH } from '@/lib/config';
+import { MODEL_ID, WEB_SEARCH } from '@/lib/config';
 import { SYSTEM_PROMPT } from '@/lib/system-prompt';
 import { friendlyError } from '@/lib/errors';
 import { prepareMessages } from '@/lib/files/prepare';
 import { buildTools } from '@/lib/tools';
 import { repairReportInput } from '@/lib/report/repair';
-import { withFallback } from '@/lib/models';
+import { withFallbacks } from '@/lib/models';
+import { buildBackups } from '@/lib/backups';
 import { toBackupPrompt } from '@/lib/files/backup-prompt';
 
 export const maxDuration = 60;
@@ -24,15 +24,11 @@ export async function POST(req: Request) {
   // Turn attached Excel/CSV/Word/text files into text the model can read; PDFs pass through.
   const { messages: prepared, files } = await prepareMessages(messages);
 
-  // Gemini first; when its free quota runs out, the same step runs on OpenRouter (if OPENROUTER_API_KEY is set).
-  const openRouterKey = process.env.OPENROUTER_API_KEY;
-  const backup = openRouterKey
-    ? createOpenAICompatible({ name: 'openrouter', baseURL: 'https://openrouter.ai/api/v1', apiKey: openRouterKey })(BACKUP_MODEL_ID)
-    : undefined;
-  let usedBackup = false;
-  const model = withFallback(google(MODEL_ID), backup, {
-    onSwitch: () => {
-      usedBackup = true;
+  // Gemini first; when its free limit is reached, the same step runs on each backup AI that has a key.
+  let usedBackup: string | undefined;
+  const model = withFallbacks(google(MODEL_ID), buildBackups(process.env), {
+    onSwitch: (label) => {
+      usedBackup = label;
     },
     toBackupPrompt,
   });
@@ -63,7 +59,7 @@ export async function POST(req: Request) {
       stream: result.stream,
       sendSources: true,
       // Lets the UI say which AI answered.
-      messageMetadata: ({ part }) => (part.type === 'finish' && usedBackup ? { backup: BACKUP_LABEL } : undefined),
+      messageMetadata: ({ part }) => (part.type === 'finish' && usedBackup ? { backup: usedBackup } : undefined),
       onError: (error) => {
         console.error('[chat]', error);
         return friendlyError(error);

@@ -42,11 +42,24 @@ function repairBlock(b: unknown): unknown {
   return out;
 }
 
-export function repairReportInput(input: unknown): unknown {
-  if (!isObj(input) || !Array.isArray(input.sections)) return input;
+/** '[{"a":1}]' → [{a:1}]; anything else unchanged. */
+function parseIfJsonArray(v: unknown): unknown {
+  if (typeof v !== 'string' || !v.trim().startsWith('[')) return v;
+  try {
+    return JSON.parse(v);
+  } catch {
+    return v;
+  }
+}
+
+export function repairReportInput(raw: unknown): unknown {
+  if (!isObj(raw)) return raw;
+  const input: Obj = { ...raw, sections: parseIfJsonArray(raw.sections) };
+  if (!Array.isArray(input.sections)) return raw;
+  input.sections = input.sections.map((s) => (isObj(s) ? { ...s, blocks: parseIfJsonArray(s.blocks) } : s));
   return {
     ...input,
     ...(Array.isArray(input.meta) ? { meta: input.meta.map((m) => (isObj(m) ? { ...m, value: str(m.value) } : m)) } : {}),
-    sections: input.sections.map((s) => (isObj(s) && Array.isArray(s.blocks) ? { ...s, blocks: s.blocks.map(repairBlock) } : s)),
+    sections: (input.sections as unknown[]).map((s) => (isObj(s) && Array.isArray(s.blocks) ? { ...s, blocks: s.blocks.map(repairBlock) } : s)),
   };
 }

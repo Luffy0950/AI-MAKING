@@ -20,7 +20,7 @@ function bytesOf(d: FileData): Uint8Array | null {
 }
 
 /**
- * The backup AI (OpenRouter's free text models) can't read PDFs, so each PDF part becomes a text part with the PDF's text.
+ * Backup AIs are text-only and can't read PDFs, so each PDF part becomes a text part with the PDF's text.
  * Everything else is unchanged.
  */
 export async function toBackupPrompt(prompt: LanguageModelV4Prompt): Promise<LanguageModelV4Prompt> {
