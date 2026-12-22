@@ -9,7 +9,11 @@
     "lint": "eslint",
     "test": "vitest run",
     "user:add": "tsx scripts/user-add.ts",
-    "backup": "tsx scripts/backup.ts"
+    "backup": "tsx scripts/backup.ts",
+    "office:start": "wscript scripts/office/start-hidden.vbs",
+    "office:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office/stop.ps1",
+    "office:autostart": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office/autostart.ps1 on",
+    "office:autostart:off": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/office/autostart.ps1 off"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.147",

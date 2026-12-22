@@ -141,7 +141,7 @@ export default function Home() {
             </button>
           </div>
         )}
-        {activeId && <Chat key={activeId} id={activeId} initialMessages={initialMessages} onSave={save} />}
+        {activeId && <Chat key={activeId} id={activeId} initialMessages={initialMessages} onSave={save} userName={user.displayName} />}
       </div>
     </main>
   );
