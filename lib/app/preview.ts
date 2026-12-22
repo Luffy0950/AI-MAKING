@@ -14,9 +14,9 @@ export const PYODIDE_VERSION = '314.0.8';
 const LOADING = 'Loading Python… (first time takes a moment)';
 
 /** How long code may run without a break (an answered prompt, or the end of the task) before it's stopped. */
-export const LOOP_LIMIT_MS = 5000;
+export const LOOP_LIMIT_MS = 3000;
 export const LOOP_STOPPED =
-  'Stopped: the program ran for more than 5 seconds without a break. It may be stuck in an endless loop.';
+  'Stopped: the program ran for more than 3 seconds without a break. It may be stuck in an endless loop.';
 
 export type PreviewOptions = { loopLimitMs?: number };
 const OFFLINE = 'Python preview needs internet the first time. Check your connection and press Run again.';
