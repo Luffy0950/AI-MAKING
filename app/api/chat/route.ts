@@ -18,6 +18,9 @@ import { buildBackups } from '@/lib/backups';
 import { toBackupPrompt } from '@/lib/files/backup-prompt';
 import { requireUser } from '@/lib/auth/guard';
 import { trimOldAppCode } from '@/lib/app/trim-history';
+import { getDb } from '@/lib/db/connection';
+import { logUsage } from '@/lib/db/usage';
+import { usageRecorder } from '@/lib/usage-recorder';
 
 export const maxDuration = 60;
 
@@ -25,6 +28,8 @@ export async function POST(req: Request) {
   const auth = requireUser(req);
   if (auth instanceof Response) return auth;
   const { messages }: { messages: UIMessage[] } = await req.json();
+  // Who asked, which AI answered, how long it took and the token count. Never the text.
+  const usage = usageRecorder({ userId: auth.id, write: (e) => logUsage(getDb(), e) });
   // Turn attached Excel/CSV/Word/text files into text the model can read; PDFs pass through.
   const { messages: prepared, files } = await prepareMessages(messages);
 
@@ -33,6 +38,7 @@ export async function POST(req: Request) {
   const model = withFallbacks(google(MODEL_ID), buildBackups(process.env), {
     onSwitch: (label) => {
       usedBackup = label;
+      usage.provider(label);
     },
     toBackupPrompt,
   });
@@ -56,6 +62,8 @@ export async function POST(req: Request) {
       }
     },
     abortSignal: req.signal,
+    onEnd: ({ totalUsage }) => usage.done(totalUsage),
+    onAbort: () => usage.failed('Stopped before the answer finished'),
   });
 
   return createUIMessageStreamResponse({
@@ -66,7 +74,9 @@ export async function POST(req: Request) {
       messageMetadata: ({ part }) => (part.type === 'finish' && usedBackup ? { backup: usedBackup } : undefined),
       onError: (error) => {
         console.error('[chat]', error);
-        return friendlyError(error);
+        const message = friendlyError(error);
+        usage.failed(message);
+        return message;
       },
     }),
   });

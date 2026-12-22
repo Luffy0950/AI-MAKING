@@ -2,6 +2,7 @@ import type { UIMessage } from 'ai';
 import type { Role, User } from '@/lib/db/users';
 import type { ChatSummary } from '@/lib/db/chats';
 import type { StoredChat } from '@/lib/chat-store';
+import type { Rating } from '@/lib/db/feedback';
 
 export class SignedOutError extends Error {
   constructor() {
@@ -98,4 +99,15 @@ export async function updateUser(
   const res = await call(`/api/admin/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ action, role }) });
   await failIfBad(res);
   return (await res.json()) as { user: User; password?: string };
+}
+
+export async function fetchRatings(chatId: string): Promise<Record<string, Rating>> {
+  const res = await call(`/api/feedback?chatId=${encodeURIComponent(chatId)}`);
+  await failIfBad(res);
+  return ((await res.json()) as { ratings: Record<string, Rating> }).ratings;
+}
+
+export async function rateAnswer(chatId: string, messageId: string, rating: Rating | null): Promise<void> {
+  const res = await call('/api/feedback', { method: 'POST', body: JSON.stringify({ chatId, messageId, rating }) });
+  await failIfBad(res);
 }

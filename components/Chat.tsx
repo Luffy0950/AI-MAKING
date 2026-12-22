@@ -8,6 +8,8 @@ import { AttachmentBar } from './AttachmentBar';
 import { ACCEPT, checkFiles } from '@/lib/files/accept';
 import { appVersions, latestAppId, reportVersions } from '@/lib/report/versions';
 import { greeting } from '@/lib/greeting';
+import { fetchRatings, rateAnswer } from '@/lib/chats-client';
+import type { Rating } from '@/lib/db/feedback';
 import { STARTERS, type Starter } from '@/lib/starters';
 import { ArrowUpIcon, BLetter, CodeIcon, IdeaIcon, PaperclipIcon, ReportIcon, StopIcon } from './icons';
 
@@ -15,7 +17,7 @@ const STARTER_ICONS: Record<Starter['id'], typeof CodeIcon> = { report: ReportIc
 // Press feedback for buttons; no movement for people who turn motion off.
 const press = 'transition duration-150 active:scale-[0.96] motion-reduce:transform-none';
 
-const PRIVACY_NOTE = "Free tier: don't paste confidential or sensitive data.";
+const PRIVACY_NOTE = "B-AI is an AI and can make mistakes. Check important facts, and don't paste confidential data.";
 function goTo(path: string) {
   window.location.assign(path);
 }
@@ -76,12 +78,37 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
   const [pending, setPending] = useState<File[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [ratings, setRatings] = useState<Record<string, Rating>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const versions = useMemo(() => new Map([...reportVersions(messages), ...appVersions(messages)]), [messages]);
   const newestApp = useMemo(() => latestAppId(messages), [messages]);
   const busy = status === 'submitted' || status === 'streaming';
+
+  useEffect(() => {
+    if (initialMessages.length === 0) return;
+    fetchRatings(id).then(setRatings, () => {});
+  }, [id, initialMessages.length]);
+
+  // Show the vote at once; put it back if the server could not save it.
+  function rate(messageId: string, rating: Rating | null) {
+    const before = ratings[messageId];
+    setRatings((r) => {
+      const next = { ...r };
+      if (rating) next[messageId] = rating;
+      else delete next[messageId];
+      return next;
+    });
+    rateAnswer(id, messageId, rating).catch(() =>
+      setRatings((r) => {
+        const back = { ...r };
+        if (before) back[messageId] = before;
+        else delete back[messageId];
+        return back;
+      }),
+    );
+  }
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -290,6 +317,8 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
                   // Only the answer being written now: while a new question is sent, the last answer is finished.
                   live={busy && i === messages.length - 1 && m.role === 'assistant'}
                   latestAppId={newestApp}
+                  rating={ratings[m.id]}
+                  onRate={(r) => rate(m.id, r)}
                 />
               ))}
               {status === 'submitted' && <p className="text-sm text-zinc-500">Thinking…</p>}

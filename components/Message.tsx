@@ -14,6 +14,8 @@ import { AppCard } from './AppCard';
 import { APP_FAILED, appPartStatuses } from '@/lib/app/status';
 import type { AppInput } from '@/lib/app/schema';
 import { fileIcon } from './AttachmentBar';
+import { Feedback } from './Feedback';
+import type { Rating } from '@/lib/db/feedback';
 import type { ReportOutline } from '@/lib/report/outline';
 
 type Props = {
@@ -27,13 +29,16 @@ type Props = {
   live: boolean;
   /** toolCallId of the newest app in the chat: only its HTML preview starts by itself. */
   latestAppId?: string;
+  /** This person's thumbs up/down on the answer. */
+  rating?: Rating;
+  onRate?: (rating: Rating | null) => void;
 };
 
 type ReportPart = { type: 'tool-create_report'; toolCallId: string; state: string; input?: ReportOutline; output?: { ok?: boolean } };
 type AppPart = { type: 'tool-create_app'; toolCallId: string; state: string; input?: AppInput; output?: { ok?: boolean } };
 
 
-export function Message({ message, showSuggestions, onSuggestion, versions, live, latestAppId }: Props) {
+export function Message({ message, showSuggestions, onSuggestion, versions, live, latestAppId, rating, onRate }: Props) {
   const text = message.parts.map((p) => (p.type === 'text' ? p.text : '')).join('');
 
   if (message.role === 'user') {
@@ -132,6 +137,7 @@ export function Message({ message, showSuggestions, onSuggestion, versions, live
         </p>
       )}
       <Sources sources={getSources(message)} />
+      {!live && onRate && (body || done.length > 0 || apps.length > 0) && <Feedback rating={rating} onRate={onRate} />}
       {showSuggestions && <SuggestionChips items={suggestions} onPick={onSuggestion} />}
     </div>
   );
