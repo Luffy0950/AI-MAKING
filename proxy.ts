@@ -1,0 +1,17 @@
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+// Cookie presence only; the real check (database) happens in the route handlers.
+export function proxy(request: NextRequest) {
+  if (request.cookies.has('b-ai-session')) return NextResponse.next();
+  const { pathname } = request.nextUrl;
+  if (pathname === '/api/auth/login' || pathname === '/login') return NextResponse.next();
+  if (pathname.startsWith('/api/')) {
+    return NextResponse.json({ error: 'Please sign in.' }, { status: 401 });
+  }
+  return NextResponse.redirect(new URL('/login', request.url));
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+};

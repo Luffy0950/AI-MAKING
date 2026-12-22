@@ -3,6 +3,7 @@ import { ReportOutlineSchema, slugify } from '@/lib/report/outline';
 import { renderDocx } from '@/lib/export/docx';
 import { renderPdf } from '@/lib/export/pdf';
 import { renderXlsx } from '@/lib/export/xlsx';
+import { requireUser } from '@/lib/auth/guard';
 
 export const maxDuration = 60;
 
@@ -20,6 +21,8 @@ const TYPES = {
 const RENDER = { docx: renderDocx, pdf: renderPdf, xlsx: renderXlsx } as const;
 
 export async function POST(req: Request) {
+  const auth = requireUser(req);
+  if (auth instanceof Response) return auth;
   let body: unknown;
   try {
     body = await req.json();
