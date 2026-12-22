@@ -67,6 +67,7 @@ export function Message({ message, showSuggestions, onSuggestion, versions }: Pr
     const t = p as { state?: string; input?: { query?: string } };
     return t.state === 'input-streaming' || t.state === 'input-available' ? [t.input?.query ?? ''] : [];
   });
+  const backup = (message.metadata as { backup?: string } | undefined)?.backup;
   const reports = message.parts.filter((p): p is typeof p & ReportPart => p.type === 'tool-create_report') as ReportPart[];
   const writing = reports.some((r) => r.state === 'input-streaming' || r.state === 'input-available');
   const done = reports.filter((r) => r.state === 'output-available' && r.output?.ok && r.input);
@@ -95,6 +96,11 @@ export function Message({ message, showSuggestions, onSuggestion, versions }: Pr
         <ReportCard key={r.toolCallId} outline={r.input!} version={versions.get(r.toolCallId) ?? 1} />
       ))}
       {writing && <p className="not-prose text-sm text-zinc-500">Writing report…</p>}
+      {backup && (
+        <p className="not-prose mt-2 text-xs text-zinc-500">
+          Answered by the backup AI ({backup}) because Gemini&apos;s free limit was reached.
+        </p>
+      )}
       <Sources sources={getSources(message)} />
       {showSuggestions && <SuggestionChips items={suggestions} onPick={onSuggestion} />}
     </div>

@@ -1,4 +1,5 @@
 import { google } from '@ai-sdk/google';
+import { createGroq } from '@ai-sdk/groq';
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -7,12 +8,14 @@ import {
   toUIMessageStream,
   type UIMessage,
 } from 'ai';
-import { MODEL_ID, WEB_SEARCH } from '@/lib/config';
+import { BACKUP_LABEL, BACKUP_MODEL_ID, MODEL_ID, WEB_SEARCH } from '@/lib/config';
 import { SYSTEM_PROMPT } from '@/lib/system-prompt';
 import { friendlyError } from '@/lib/errors';
 import { prepareMessages } from '@/lib/files/prepare';
 import { buildTools } from '@/lib/tools';
 import { repairReportInput } from '@/lib/report/repair';
+import { withFallback } from '@/lib/models';
+import { toBackupPrompt } from '@/lib/files/backup-prompt';
 
 export const maxDuration = 60;
 
@@ -21,8 +24,18 @@ export async function POST(req: Request) {
   // Turn attached Excel/CSV/Word/text files into text the model can read; PDFs pass through.
   const { messages: prepared, files } = await prepareMessages(messages);
 
+  // Gemini first; when its free quota runs out, the same step runs on Groq (if GROQ_API_KEY is set).
+  const groqKey = process.env.GROQ_API_KEY;
+  let usedBackup = false;
+  const model = withFallback(google(MODEL_ID), groqKey ? createGroq({ apiKey: groqKey })(BACKUP_MODEL_ID) : undefined, {
+    onSwitch: () => {
+      usedBackup = true;
+    },
+    toBackupPrompt,
+  });
+
   const result = streamText({
-    model: google(MODEL_ID),
+    model,
     instructions: SYSTEM_PROMPT,
     messages: await convertToModelMessages(prepared),
     tools: buildTools({ files, tavilyKey: process.env.TAVILY_API_KEY, googleSearch: WEB_SEARCH }),
@@ -46,6 +59,8 @@ export async function POST(req: Request) {
     stream: toUIMessageStream({
       stream: result.stream,
       sendSources: true,
+      // Lets the UI say which AI answered.
+      messageMetadata: ({ part }) => (part.type === 'finish' && usedBackup ? { backup: BACKUP_LABEL } : undefined),
       onError: (error) => {
         console.error('[chat]', error);
         return friendlyError(error);

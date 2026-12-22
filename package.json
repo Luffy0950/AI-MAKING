@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.147",
+    "@ai-sdk/groq": "^4.0.101",
+    "@ai-sdk/provider": "^4.0.43",
     "@ai-sdk/react": "^4.0.212",
     "ai": "^7.1.16",
     "docx": "^9.18.0",
@@ -25,6 +27,7 @@
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1",
+    "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

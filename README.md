@@ -23,6 +23,13 @@ It's free to run: it uses Google's Gemini free tier.
    ```
 
    Without this key, B-AI still answers, just without web sources.
+   **Optional: a backup AI for when Gemini's free limit runs out.** Get a free Groq key at <https://console.groq.com> (no credit card) and add it:
+
+   ```
+   GROQ_API_KEY=gsk_your-key-here
+   ```
+
+   When Gemini says "free limit reached", B-AI answers the same message with Groq instead, and a small note under the answer says so. For about a minute after that, it keeps using Groq, then tries Gemini again.
 4. **Install the packages:**
 
    ```
@@ -55,7 +62,8 @@ Open <http://localhost:3000>.
 
 - **Free-tier limits:** Gemini's free tier allows only a limited number of requests per minute and per day. If you see "Free limit reached, try again in a minute.", wait and press **Retry**.
 - **Privacy:** on the free tier, Google may use what you send to improve its products. Don't paste confidential or sensitive data.
-- **Switching models:** change the one line in `lib/config.ts`.
+- **Switching models:** change the one line in `lib/config.ts` (`MODEL_ID` for Gemini, `BACKUP_MODEL_ID` for Groq).
+- **Backup AI and PDFs:** Groq can't read PDFs directly, so B-AI gives it the PDF's text. Scanned PDFs (pictures of pages) can't be read by the backup; wait a minute and try again with Gemini.
 - **Web search limit:** Tavily's free plan allows 1,000 searches a month. When they run out, B-AI says so and answers without sources.
 - **Where chats are saved:** in your browser's storage. They won't appear in a different browser or on another computer.
 
