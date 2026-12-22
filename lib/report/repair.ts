@@ -52,6 +52,16 @@ function parseIfJsonArray(v: unknown): unknown {
   }
 }
 
+/**
+ * Repairs a tool call's input before validation: top-level values sent as quoted JSON lists
+ * ('[8, 6]') become real lists for every tool, plus the report-specific repairs for create_report.
+ */
+export function repairToolInput(toolName: string, input: unknown): unknown {
+  if (!isObj(input)) return input;
+  const out: Obj = Object.fromEntries(Object.entries(input).map(([k, v]) => [k, parseIfJsonArray(v)]));
+  return toolName === 'create_report' ? repairReportInput(out) : out;
+}
+
 export function repairReportInput(raw: unknown): unknown {
   if (!isObj(raw)) return raw;
   const input: Obj = { ...raw, sections: parseIfJsonArray(raw.sections) };

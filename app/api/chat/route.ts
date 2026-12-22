@@ -12,7 +12,7 @@ import { SYSTEM_PROMPT } from '@/lib/system-prompt';
 import { friendlyError } from '@/lib/errors';
 import { prepareMessages } from '@/lib/files/prepare';
 import { buildTools } from '@/lib/tools';
-import { repairReportInput } from '@/lib/report/repair';
+import { repairToolInput } from '@/lib/report/repair';
 import { withFallbacks } from '@/lib/models';
 import { buildBackups } from '@/lib/backups';
 import { toBackupPrompt } from '@/lib/files/backup-prompt';
@@ -40,12 +40,11 @@ export async function POST(req: Request) {
     tools: buildTools({ files, tavilyKey: process.env.TAVILY_API_KEY, googleSearch: WEB_SEARCH }),
     // Room to search, analyze tables, calculate, build the report, then answer.
     stopWhen: isStepCount(8),
-    // Fix small slips in create_report calls (e.g. block type "p") instead of spending a retry.
+    // Fix small slips in tool calls (e.g. block type "p", lists sent as quoted text) instead of spending a retry.
     repairToolCall: async ({ toolCall }) => {
-      if (toolCall.toolName !== 'create_report') return null;
       try {
         const before = JSON.parse(toolCall.input);
-        const after = JSON.stringify(repairReportInput(before));
+        const after = JSON.stringify(repairToolInput(toolCall.toolName, before));
         return after === JSON.stringify(before) ? null : { ...toolCall, input: after };
       } catch {
         return null;

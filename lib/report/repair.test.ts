@@ -68,3 +68,13 @@ it('parses sections (or blocks) sent as a JSON string', () => {
   });
   expect(ReportOutlineSchema.parse(fixed).sections[0].blocks[0]).toEqual({ type: 'paragraph', text: 'x' });
 });
+
+it('turns quoted JSON lists back into lists for any tool', async () => {
+  const { repairToolInput } = await import('./repair');
+  expect(repairToolInput('calculate', { operation: 'sum', values: '[8, 6]' })).toEqual({ operation: 'sum', values: [8, 6] });
+  expect(repairToolInput('web_search', { query: '[draft] report' })).toEqual({ query: '[draft] report' });
+  expect(repairToolInput('create_report', { title: 'R', sections: '[{"heading":"A","blocks":[{"type":"p","text":"x"}]}]' })).toEqual({
+    title: 'R',
+    sections: [{ heading: 'A', blocks: [{ type: 'paragraph', text: 'x' }] }],
+  });
+});

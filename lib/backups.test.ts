@@ -16,3 +16,20 @@ it('has no backups without keys', () => {
   expect(buildBackups({})).toEqual([]);
   expect(BACKUP_PROVIDERS.map((p) => p.label)).toEqual(['GitHub Models', 'Groq', 'OpenRouter', 'Cloudflare']);
 });
+
+it('accepts CLOUDFLARE_API_KEY as another name for the token', () => {
+  expect(buildBackups({ CLOUDFLARE_API_KEY: 't', CLOUDFLARE_ACCOUNT_ID: 'acc' }).map((b) => b.label)).toEqual(['Cloudflare']);
+});
+
+it('sends empty text instead of null message content (Cloudflare rejects null)', async () => {
+  const { nullContentToEmpty } = await import('./backups');
+  const body = JSON.stringify({ messages: [{ role: 'user', content: 'hi' }, { role: 'assistant', content: null, tool_calls: [] }] });
+  expect(JSON.parse(nullContentToEmpty(body)).messages[1].content).toBe('');
+  expect(nullContentToEmpty('not json')).toBe('not json');
+});
+
+it('joins multi-part text content into one string for Cloudflare', async () => {
+  const { nullContentToEmpty } = await import('./backups');
+  const body = JSON.stringify({ messages: [{ role: 'user', content: [{ type: 'text', text: 'Summarize:' }, { type: 'text', text: 'Water off.' }] }] });
+  expect(JSON.parse(nullContentToEmpty(body)).messages[0].content).toBe('Summarize:\n\nWater off.');
+});
