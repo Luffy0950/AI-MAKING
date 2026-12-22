@@ -111,3 +111,20 @@ it('Python guard only checks the clock in the program itself, not in libraries i
   expect(pythonGuard(3000)).toContain("frame.f_code.co_filename != '<exec>'");
   expect(pythonGuard(3000)).toContain('builtins.__import__ = _b_guarded_import');
 });
+
+const guardCount = (page: string) => (buildPreviewDoc('html', page).match(/__bLoop\(\);/g) ?? []).length;
+
+it('guards inline scripts with a charset in the type, a data-src attribute or a ">" inside an attribute', () => {
+  expect(guardCount('<html><body><script type="text/javascript; charset=utf-8">while (a) {}</script></body></html>')).toBe(1);
+  expect(guardCount('<html><body><script data-src="x">while (a) {}</script></body></html>')).toBe(1);
+  expect(guardCount('<html><body><script data-x="a>b">while (a) {}</script></body></html>')).toBe(1);
+  expect(guardCount('<html><body><script src="x.js"></script></body></html>')).toBe(0);
+});
+
+it('ignores <script> text inside comments and text boxes and still guards the real script', () => {
+  const page = '<html><body><!-- <script>while (x) {}</script> --><textarea><script> example</textarea><script>for (;;) {}</script></body></html>';
+  const doc = buildPreviewDoc('html', page);
+  expect(guardCount(page)).toBe(1);
+  expect(doc).toContain('<!-- <script>while (x) {}</script> -->');
+  expect(doc).toContain('<textarea><script> example</textarea>');
+});

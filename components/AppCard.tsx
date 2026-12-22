@@ -48,7 +48,8 @@ const tabClass = (active: boolean) =>
   }`;
 
 /** A built app: header with download, summary, then Preview / Code (or Code / How to run) tabs. */
-export function AppCard({ app, version }: { app: AppInput; version: number }) {
+/** autoStart: let an HTML preview start by itself (only the newest app in the chat does). */
+export function AppCard({ app, version, autoStart = true }: { app: AppInput; version: number; autoStart?: boolean }) {
   const canPreview = isPreviewLanguage(app.language);
   const [tab, setTab] = useState<Tab>(canPreview ? 'preview' : 'code');
   const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
@@ -99,7 +100,7 @@ export function AppCard({ app, version }: { app: AppInput; version: number }) {
         </div>
       </div>
       <div className="border-t border-zinc-200 dark:border-zinc-800">
-        {tab === 'preview' && canPreview && <AppPreview language={app.language as 'html' | 'javascript' | 'python'} code={app.code} />}
+        {tab === 'preview' && canPreview && <AppPreview language={app.language as 'html' | 'javascript' | 'python'} code={app.code} autoStart={autoStart} />}
         {tab === 'code' && (
           <div className="bg-zinc-900">
             <div className="flex items-center justify-between border-b border-zinc-700 px-3 py-1 text-xs text-zinc-400">
