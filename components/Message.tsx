@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { parseSuggestions } from '@/lib/suggestions';
 import { getSources } from '@/lib/sources';
+import { checkCitations } from '@/lib/citations';
 import { CodeBlock } from './CodeBlock';
 import { Sources } from './Sources';
 import { SuggestionChips } from './SuggestionChips';
@@ -75,7 +76,10 @@ export function Message({ message, showSuggestions, onSuggestion, versions, live
 
   // Text from each step (before and after a web search) is its own part: keep them as separate paragraphs.
   const answer = message.parts.flatMap((p) => (p.type === 'text' && p.text ? [p.text] : [])).join('\n\n');
-  const { body, suggestions } = parseSuggestions(answer);
+  const { body: rawBody, suggestions } = parseSuggestions(answer);
+  // Only sources this answer's search really opened: [n] becomes a link, invented links are removed.
+  const sources = getSources(message);
+  const { body, cited, removed } = checkCitations(rawBody, sources);
   const searching = message.parts.flatMap((p) => {
     if (p.type !== 'tool-web_search') return [];
     const t = p as { state?: string; input?: { query?: string } };
@@ -100,11 +104,24 @@ export function Message({ message, showSuggestions, onSuggestion, versions, live
         rehypePlugins={[rehypeHighlight]}
         components={{
           pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
-          a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer">
-              {children}
-            </a>
-          ),
+          a: ({ href, children }) => {
+            const citation = typeof children === 'string' && /^\[\d+\]$/.test(children);
+            return (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={citation ? sources.find((s) => s.url === href)?.title : undefined}
+                className={
+                  citation
+                    ? 'mx-0.5 rounded-md bg-blue-50 px-1 py-0.5 align-[0.15em] text-[0.7em] font-semibold text-blue-700 no-underline hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300'
+                    : undefined
+                }
+              >
+                {children}
+              </a>
+            );
+          },
         }}
       >
         {body}
@@ -136,7 +153,7 @@ export function Message({ message, showSuggestions, onSuggestion, versions, live
           Answered by the backup AI ({backup}) because Gemini&apos;s free limit was reached.
         </p>
       )}
-      <Sources sources={getSources(message)} />
+      <Sources sources={sources} cited={cited} removed={removed} />
       {!live && onRate && (body || done.length > 0 || apps.length > 0) && <Feedback rating={rating} onRate={onRate} />}
       {showSuggestions && <SuggestionChips items={suggestions} onPick={onSuggestion} />}
     </div>

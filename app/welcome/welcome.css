@@ -155,8 +155,8 @@
 
 /* AI notice under the Log in button. */
 .hero .ai-note {
-  margin-top: calc(10 * var(--u));
-  max-width: calc(340 * var(--u));
+  margin-top: calc(4 * var(--u));
+  max-width: calc(380 * var(--u));
   font-size: max(13px, 15 * var(--u));
   font-stretch: 100%;
   line-height: 1.4;

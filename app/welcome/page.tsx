@@ -22,7 +22,7 @@ export default function WelcomePage() {
             <span className="line-builders">Builders</span>
           </h1>
           <LoginDialog />
-          <p className="ai-note">B-AI is an AI assistant. Its answers can be wrong, so check important facts.</p>
+          <p className="ai-note">B-AI is an AI. Its answers can be wrong.</p>
         </div>
         <Collage />
       </div>

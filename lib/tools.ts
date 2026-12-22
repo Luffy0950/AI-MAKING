@@ -4,14 +4,26 @@ import { z } from 'zod';
 import { ReportOutlineSchema, validateOutline } from './report/outline';
 import { analyzeTable, calculate, type ParsedFile } from './report/math';
 import { tavilySearch } from './tavily';
+import { sourceRegistry } from './research';
 import { AppSchema, validateApp } from './app/schema';
 
 const CALC_OPS = ['sum', 'average', 'min', 'max', 'count'] as const;
 
-export type BuildToolsOptions = { files: ParsedFile[]; tavilyKey?: string; googleSearch: boolean };
+export type BuildToolsOptions = {
+  files: ParsedFile[];
+  tavilyKey?: string;
+  googleSearch: boolean;
+  /** For tests. */
+  fetchImpl?: typeof fetch;
+  /** The date sources are checked on, YYYY-MM-DD. Defaults to today in the Philippines. */
+  today?: string;
+};
+
+const manilaToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
 
 /** The tools B-AI can call. `files` are the spreadsheets attached to the latest message. */
-export function buildTools({ files, tavilyKey, googleSearch }: BuildToolsOptions): ToolSet {
+export function buildTools({ files, tavilyKey, googleSearch, fetchImpl, today }: BuildToolsOptions): ToolSet {
+  const registry = sourceRegistry(today ?? manilaToday());
   const tools: ToolSet = {
     create_report: tool({
       description:
@@ -54,9 +66,13 @@ export function buildTools({ files, tavilyKey, googleSearch }: BuildToolsOptions
   if (tavilyKey) {
     tools.web_search = tool({
       description:
-        'Search the web for current or checkable facts. Use it for recent events, versions, prices, statistics, or anything you are not sure about.',
+        'Search the web for current or checkable facts. Use it for research, recent events, versions, prices, statistics, or anything you are not sure about. ' +
+        'Each result has a number n (cite it as [n]), its website, and kind: official (documentation or a public body), community (forum, blog or social post: someone\'s opinion) or other.',
       inputSchema: z.object({ query: z.string().describe('A short, specific web search query.') }),
-      execute: async ({ query }) => tavilySearch(query, tavilyKey),
+      execute: async ({ query }) => {
+        const out = await tavilySearch(query, tavilyKey, fetchImpl);
+        return { ...out, results: registry.add(out.results) };
+      },
     });
   } else if (googleSearch) {
     tools.google_search = google.tools.googleSearch({});
