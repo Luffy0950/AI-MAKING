@@ -1,5 +1,5 @@
 import { google } from '@ai-sdk/google';
-import { createGroq } from '@ai-sdk/groq';
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -24,10 +24,13 @@ export async function POST(req: Request) {
   // Turn attached Excel/CSV/Word/text files into text the model can read; PDFs pass through.
   const { messages: prepared, files } = await prepareMessages(messages);
 
-  // Gemini first; when its free quota runs out, the same step runs on Groq (if GROQ_API_KEY is set).
-  const groqKey = process.env.GROQ_API_KEY;
+  // Gemini first; when its free quota runs out, the same step runs on OpenRouter (if OPENROUTER_API_KEY is set).
+  const openRouterKey = process.env.OPENROUTER_API_KEY;
+  const backup = openRouterKey
+    ? createOpenAICompatible({ name: 'openrouter', baseURL: 'https://openrouter.ai/api/v1', apiKey: openRouterKey })(BACKUP_MODEL_ID)
+    : undefined;
   let usedBackup = false;
-  const model = withFallback(google(MODEL_ID), groqKey ? createGroq({ apiKey: groqKey })(BACKUP_MODEL_ID) : undefined, {
+  const model = withFallback(google(MODEL_ID), backup, {
     onSwitch: () => {
       usedBackup = true;
     },

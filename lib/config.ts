@@ -4,8 +4,9 @@ export const MODEL_ID = 'gemini-3.5-flash-lite';
 
 // Google Search grounding (web sources). Off for now: this account's free tier
 // returns "quota exceeded" for search. Set to true when search quota is available.
-/** Backup model on Groq, used when Gemini's free quota runs out (needs GROQ_API_KEY). */
-export const BACKUP_MODEL_ID = 'openai/gpt-oss-120b';
-export const BACKUP_LABEL = 'Groq';
+/** Backup model on OpenRouter, used when Gemini's free quota runs out (needs OPENROUTER_API_KEY).
+ *  "openrouter/free" picks any available free model ($0), so one busy model doesn't block it. */
+export const BACKUP_MODEL_ID = 'openrouter/free';
+export const BACKUP_LABEL = 'OpenRouter';
 
 export const WEB_SEARCH = false;
