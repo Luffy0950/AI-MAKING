@@ -46,7 +46,7 @@ it('leaves an empty list when everything saved', async () => {
   expect(localStorage.getItem('ai-assistant:chats')).toBe('[]');
 });
 
-it('hides the chats after dismiss but does not delete them', () => {
+it('hides the chats after dismiss but does not delete them', async () => {
   expect(pendingLocalChats()).toHaveLength(3);
   dismissImport();
   expect(localStorage.getItem(DISMISS_KEY)).not.toBeNull();

@@ -1,4 +1,4 @@
-import type { DatabaseSync } from 'node:sqlite';
+import type { Db } from '@/lib/db/client';
 import { createUser, UserError, type Role } from '@/lib/db/users';
 import { generatePassword } from '@/lib/auth/password';
 
@@ -13,15 +13,15 @@ export function parseUserAddArgs(
   return { username: rest[0], displayName: rest[1], role: admin ? 'admin' : 'user' };
 }
 
-export function runUserAdd(
-  db: DatabaseSync,
+export async function runUserAdd(
+  db: Db,
   argv: string[],
-): { ok: true; message: string } | { ok: false; message: string } {
+): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
   const parsed = parseUserAddArgs(argv);
   if ('error' in parsed) return { ok: false, message: parsed.error };
   const password = generatePassword();
   try {
-    const user = createUser(db, { ...parsed, password, role: parsed.role });
+    const user = await createUser(db, { ...parsed, password, role: parsed.role });
     return {
       ok: true,
       message:

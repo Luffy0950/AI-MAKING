@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { Db } from '@/lib/db/client';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openDb, setDbForTests } from '@/lib/db/connection';
 import { createUser } from '@/lib/db/users';
@@ -10,9 +11,9 @@ import { POST as changePassword } from './password/route';
 import { POST as chat } from '../chat/route';
 import { POST as exportRoute } from '../export/route';
 
-let db: ReturnType<typeof openDb>;
-beforeEach(() => {
-  db = openDb(':memory:');
+let db: Db;
+beforeEach(async () => {
+  db = await openDb(':memory:');
   setDbForTests(db);
 });
 
@@ -26,7 +27,7 @@ const cookieOf = (res: Response) => (res.headers.get('set-cookie') ?? '').split(
 
 describe('login', () => {
   it('signs in with the right password', async () => {
-    createUser(db, { username: 'ann', displayName: 'Ann', password: 'password1', role: 'user', mustChangePassword: false });
+    await createUser(db, { username: 'ann', displayName: 'Ann', password: 'password1', role: 'user', mustChangePassword: false });
     const res = await login(post({ username: 'ann', password: 'password1' }));
     expect(res.status).toBe(200);
     expect(res.headers.get('set-cookie')).toMatch(/^b-ai-session=/);
@@ -35,7 +36,7 @@ describe('login', () => {
     expect(text).toContain('ann');
   });
   it('401 for a wrong password', async () => {
-    createUser(db, { username: 'bob', displayName: 'Bob', password: 'password1', role: 'user', mustChangePassword: false });
+    await createUser(db, { username: 'bob', displayName: 'Bob', password: 'password1', role: 'user', mustChangePassword: false });
     const res = await login(post({ username: 'bob', password: 'nope-nope' }));
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: 'Wrong username or password.' });
@@ -47,8 +48,8 @@ describe('login', () => {
 
 describe('logout', () => {
   it('ends the session', async () => {
-    const u = createUser(db, { username: 'cyrus', displayName: 'Cyrus', password: 'password1', role: 'user', mustChangePassword: false });
-    const cookie = `${SESSION_COOKIE}=${createSession(db, u.id)}`;
+    const u = await createUser(db, { username: 'cyrus', displayName: 'Cyrus', password: 'password1', role: 'user', mustChangePassword: false });
+    const cookie = `${SESSION_COOKIE}=${await createSession(db, u.id)}`;
     const res = await logout(post({}, cookie));
     expect(res.status).toBe(200);
     expect(res.headers.get('set-cookie')).toContain('Max-Age=0');
@@ -63,8 +64,8 @@ describe('chat and export are locked', () => {
     expect((await exportRoute(post({}))).status).toBe(401);
   });
   it('403 for a user who must change password', async () => {
-    const u = createUser(db, { username: 'dee', displayName: 'Dee', password: 'password1', role: 'user', mustChangePassword: true });
-    const cookie = `${SESSION_COOKIE}=${createSession(db, u.id)}`;
+    const u = await createUser(db, { username: 'dee', displayName: 'Dee', password: 'password1', role: 'user', mustChangePassword: true });
+    const cookie = `${SESSION_COOKIE}=${await createSession(db, u.id)}`;
     for (const route of [chat, exportRoute]) {
       const res = await route(post({}, cookie));
       expect(res.status).toBe(403);
@@ -75,8 +76,8 @@ describe('chat and export are locked', () => {
 
 describe('password change', () => {
   async function setup(name: string) {
-    const u = createUser(db, { username: name, displayName: name, password: 'startpass1', role: 'user', mustChangePassword: true });
-    return `${SESSION_COOKIE}=${createSession(db, u.id)}`;
+    const u = await createUser(db, { username: name, displayName: name, password: 'startpass1', role: 'user', mustChangePassword: true });
+    return `${SESSION_COOKIE}=${await createSession(db, u.id)}`;
   }
   it('rejects a wrong current password', async () => {
     const cookie = await setup('eve');

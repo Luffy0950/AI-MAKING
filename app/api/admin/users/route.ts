@@ -4,13 +4,13 @@ import { getDb } from '@/lib/db/connection';
 import { createUser, listUsers, UserError } from '@/lib/db/users';
 
 export async function GET(req: Request) {
-  const auth = requireAdmin(req);
+  const auth = await requireAdmin(req);
   if (auth instanceof Response) return auth;
-  return Response.json({ users: listUsers(getDb()) });
+  return Response.json({ users: await listUsers(await getDb()) });
 }
 
 export async function POST(req: Request) {
-  const auth = requireAdmin(req);
+  const auth = await requireAdmin(req);
   if (auth instanceof Response) return auth;
   let body: unknown;
   try {
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   }
   const password = generatePassword();
   try {
-    const user = createUser(getDb(), { username, displayName, password, role, mustChangePassword: true });
+    const user = await createUser(await getDb(), { username, displayName, password, role, mustChangePassword: true });
     return Response.json({ user, password }, { status: 201 });
   } catch (e) {
     if (e instanceof UserError) return Response.json({ error: e.message }, { status: 400 });

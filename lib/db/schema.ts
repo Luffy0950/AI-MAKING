@@ -1,4 +1,4 @@
-import type { DatabaseSync } from 'node:sqlite';
+import type { Db, Statement } from './client';
 
 export const SCHEMA_VERSION = 2;
 
@@ -15,7 +15,7 @@ CREATE TABLE messages (chat_id TEXT NOT NULL REFERENCES chats(id) ON DELETE CASC
   id TEXT NOT NULL, role TEXT NOT NULL, parts TEXT NOT NULL, metadata TEXT, created_at INTEGER NOT NULL,
   PRIMARY KEY (chat_id, position));
 CREATE INDEX chats_by_user ON chats(user_id, updated_at);
-CREATE INDEX sessions_by_user ON sessions(user_id);
+CREATE INDEX sessions_by_user ON sessions(user_id)
 `;
 
 // Version 2: thumbs up/down on answers, and a usage log that holds no message text.
@@ -27,21 +27,36 @@ CREATE TABLE feedback (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASC
 CREATE TABLE usage_log (id INTEGER PRIMARY KEY, user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
   at INTEGER NOT NULL, provider TEXT NOT NULL, ok INTEGER NOT NULL, error TEXT, ms INTEGER NOT NULL,
   input_tokens INTEGER, output_tokens INTEGER);
-CREATE INDEX usage_by_time ON usage_log(at);
+CREATE INDEX usage_by_time ON usage_log(at)
 `;
 
 const STEPS = [V1, V2];
 
-export function migrate(db: DatabaseSync): void {
-  const row = db.prepare('PRAGMA user_version').get() as { user_version: number };
-  if (row.user_version >= SCHEMA_VERSION) return;
-  db.exec('BEGIN');
+/** Tables in an order where every row's parent comes first (for copying data). */
+export const TABLES = ['users', 'sessions', 'chats', 'messages', 'feedback', 'usage_log'] as const;
+
+const META = 'CREATE TABLE IF NOT EXISTS schema_meta (id INTEGER PRIMARY KEY CHECK (id = 1), version INTEGER NOT NULL)';
+
+/** The schema version: from schema_meta, or from PRAGMA user_version for databases made before schema_meta. */
+export async function schemaVersion(db: Db): Promise<number> {
+  await db.exec(META);
+  const row = await db.get<{ version: number }>('SELECT version FROM schema_meta WHERE id = 1');
+  if (row) return row.version;
   try {
-    for (let v = row.user_version; v < SCHEMA_VERSION; v++) db.exec(STEPS[v]);
-    db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
-    db.exec('COMMIT');
-  } catch (err) {
-    db.exec('ROLLBACK');
-    throw err;
+    return (await db.get<{ user_version: number }>('PRAGMA user_version'))?.user_version ?? 0;
+  } catch {
+    return 0;
   }
+}
+
+export async function migrate(db: Db): Promise<void> {
+  const from = await schemaVersion(db);
+  if (from >= SCHEMA_VERSION) return;
+  const statements = STEPS.slice(from)
+    .flatMap((step) => step.split(';'))
+    .map((sql) => sql.trim())
+    .filter(Boolean)
+    .map((sql): Statement => ({ sql }));
+  statements.push({ sql: 'INSERT OR REPLACE INTO schema_meta (id, version) VALUES (1, ?)', args: [SCHEMA_VERSION] });
+  await db.batch(statements);
 }

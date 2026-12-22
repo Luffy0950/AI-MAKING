@@ -10,7 +10,7 @@ const user = (id: string, ...parts: UIMessage['parts']): UIMessage => ({ id, rol
 const asst = (id: string, text: string): UIMessage => ({ id, role: 'assistant', parts: [{ type: 'text', text }] });
 const texts = (m: UIMessage) => m.parts.flatMap((p) => (p.type === 'text' ? [p.text] : []));
 
-it('decodes data URLs', () => {
+it('decodes data URLs', async () => {
   expect(dataUrlToBuffer(dataUrl('text/plain', 'hi')).toString()).toBe('hi');
 });
 
@@ -75,7 +75,7 @@ it('truncates very long text files', async () => {
   expect(texts(messages[0])[0]).toContain('[Truncated: showed 60000 of 70000 characters]\n--- End of long.txt ---');
 });
 
-it('strips file data for storage without touching other parts or the input', () => {
+it('strips file data for storage without touching other parts or the input', async () => {
   const report = { type: 'tool-create_report', toolCallId: 't', state: 'output-available', input: { title: 'T' }, output: { ok: true } } as unknown as UIMessage['parts'][number];
   const input: UIMessage[] = [
     user('u1', { type: 'text', text: 'hi' }, file('a.pdf', 'application/pdf', dataUrl('application/pdf', 'x'))),

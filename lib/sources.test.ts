@@ -5,7 +5,7 @@ import { getSources } from './sources';
 const msg = (parts: UIMessage['parts']): UIMessage => ({ id: 'm1', role: 'assistant', parts });
 const src = (url: string, title?: string) => ({ type: 'source-url' as const, sourceId: url, url, title });
 
-it('returns numbered sources in order', () => {
+it('returns numbered sources in order', async () => {
   const m = msg([{ type: 'text', text: 'hi' }, src('https://a.com', 'A'), src('https://b.com/x', 'B')]);
   expect(getSources(m)).toEqual([
     { n: 1, url: 'https://a.com', title: 'A' },
@@ -13,7 +13,7 @@ it('returns numbered sources in order', () => {
   ]);
 });
 
-it('lists a duplicate URL once and keeps numbering continuous', () => {
+it('lists a duplicate URL once and keeps numbering continuous', async () => {
   const m = msg([src('https://a.com', 'A'), src('https://a.com', 'A again'), src('https://b.com', 'B')]);
   expect(getSources(m)).toEqual([
     { n: 1, url: 'https://a.com', title: 'A' },
@@ -21,7 +21,7 @@ it('lists a duplicate URL once and keeps numbering continuous', () => {
   ]);
 });
 
-it('returns [] when there are only text parts', () => {
+it('returns [] when there are only text parts', async () => {
   expect(getSources(msg([{ type: 'text', text: 'no search' }]))).toEqual([]);
 });
 
@@ -34,7 +34,7 @@ const searchPart = (urls: string[], state = 'output-available') =>
     output: { results: urls.map((url) => ({ url, title: url.toUpperCase(), content: '' })) },
   }) as unknown as UIMessage['parts'][number];
 
-it('reads sources from web_search tool results, deduped with source-url parts', () => {
+it('reads sources from web_search tool results, deduped with source-url parts', async () => {
   const m = msg([src('https://a.com', 'A'), searchPart(['https://a.com', 'https://c.com'])]);
   expect(getSources(m)).toEqual([
     { n: 1, url: 'https://a.com', title: 'A' },
@@ -42,11 +42,11 @@ it('reads sources from web_search tool results, deduped with source-url parts', 
   ]);
 });
 
-it('ignores web_search parts that have no output yet', () => {
+it('ignores web_search parts that have no output yet', async () => {
   expect(getSources(msg([searchPart(['https://a.com'], 'input-available')]))).toEqual([]);
 });
 
-it('falls back to the hostname when title is missing', () => {
+it('falls back to the hostname when title is missing', async () => {
   expect(getSources(msg([src('https://a.com/page')]))[0].title).toBe('a.com');
 });
 

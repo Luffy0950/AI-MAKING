@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEven
 import { Message } from './Message';
 import { AttachmentBar } from './AttachmentBar';
 import { ACCEPT, checkFiles } from '@/lib/files/accept';
+import { dropOlderFileData } from '@/lib/files/storage';
 import { appVersions, latestAppId, reportVersions } from '@/lib/report/versions';
 import { greeting } from '@/lib/greeting';
 import { fetchRatings, rateAnswer } from '@/lib/chats-client';
@@ -24,6 +25,10 @@ function goTo(path: string) {
 
 const transport = new DefaultChatTransport({
   api: '/api/chat',
+  // Only the newest attachment is sent again; it keeps each request under the hosting upload limit.
+  prepareSendMessagesRequest: ({ body, id, messages, trigger, messageId }) => ({
+    body: { ...body, id, messages: dropOlderFileData(messages), trigger, messageId },
+  }),
   // A lost session or a starting password sends the person to the right screen instead of an error.
   fetch: async (input, init) => {
     const res = await fetch(input, init);
@@ -117,7 +122,7 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
   function addFiles(list: FileList | null) {
     const files = Array.from(list ?? []);
     if (!files.length) return;
-    const problem = checkFiles(files, pending.length);
+    const problem = checkFiles(files, pending);
     setFileError(problem);
     if (!problem) setPending((p) => [...p, ...files]);
   }

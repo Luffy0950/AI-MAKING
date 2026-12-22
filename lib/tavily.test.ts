@@ -1,7 +1,7 @@
 import { it, expect, vi } from 'vitest';
 import { parseTavilyResponse, tavilySearch, SEARCH_LIMIT_MESSAGE, SEARCH_KEY_MESSAGE } from './tavily';
 
-it('keeps only results with a url, trimming content', () => {
+it('keeps only results with a url, trimming content', async () => {
   const json = {
     results: [
       { title: 'Next.js 16', url: 'https://nextjs.org/blog', content: 'x'.repeat(2000) },
@@ -16,7 +16,7 @@ it('keeps only results with a url, trimming content', () => {
   expect(out[1].title).toBe('b.com');
 });
 
-it('returns [] for a malformed response', () => {
+it('returns [] for a malformed response', async () => {
   expect(parseTavilyResponse(undefined)).toEqual([]);
   expect(parseTavilyResponse({ results: 'nope' })).toEqual([]);
 });

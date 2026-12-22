@@ -25,11 +25,11 @@ import { usageRecorder } from '@/lib/usage-recorder';
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const auth = requireUser(req);
+  const auth = await requireUser(req);
   if (auth instanceof Response) return auth;
   const { messages }: { messages: UIMessage[] } = await req.json();
   // Who asked, which AI answered, how long it took and the token count. Never the text.
-  const usage = usageRecorder({ userId: auth.id, write: (e) => logUsage(getDb(), e) });
+  const usage = usageRecorder({ userId: auth.id, write: async (e) => logUsage(await getDb(), e) });
   // Turn attached Excel/CSV/Word/text files into text the model can read; PDFs pass through.
   const { messages: prepared, files } = await prepareMessages(messages);
 

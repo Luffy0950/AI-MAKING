@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { sourceKind, siteName, sourceRegistry } from './research';
 
-it('labels official docs, community posts and everything else', () => {
+it('labels official docs, community posts and everything else', async () => {
   expect(sourceKind('https://laravel.com/docs/11.x/routing')).toBe('official');
   expect(sourceKind('https://developer.mozilla.org/en-US/docs/Web')).toBe('official');
   expect(sourceKind('https://www.officialgazette.gov.ph/2024/law')).toBe('official');
@@ -13,11 +13,11 @@ it('labels official docs, community posts and everything else', () => {
   expect(sourceKind('not a url')).toBe('other');
 });
 
-it('names the website without www', () => {
+it('names the website without www', async () => {
   expect(siteName('https://www.php.net/manual/en/')).toBe('php.net');
 });
 
-it('numbers results across searches, official first, the same page keeping its number', () => {
+it('numbers results across searches, official first, the same page keeping its number', async () => {
   const reg = sourceRegistry('2026-12-22');
   const first = reg.add([
     { title: 'SO answer', url: 'https://stackoverflow.com/q/1', content: 'a' },
