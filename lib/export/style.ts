@@ -12,17 +12,20 @@ export function normalizeRows(columns: string[], rows: string[][]): string[][] {
   return rows.map((r) => Array.from({ length: columns.length }, (_, i) => r[i] ?? ''));
 }
 
-const RESERVED = 'Report';
+// "Report" is our first sheet; Excel itself reserves "History".
+const RESERVED = ['report', 'history'];
 
 /** Excel-safe, unique sheet names (max 31 chars, no : \ / ? * [ ]). "Report" is reserved for the first sheet. */
 export function sheetNames(headings: string[]): string[] {
-  const used = new Set<string>([RESERVED.toLowerCase()]);
+  const used = new Set<string>(RESERVED);
   return headings.map((h) => {
     const base =
       h
         .replace(/[\\/]/g, ' - ')
         .replace(/[:?*[\]]/g, '')
         .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/^'+|'+$/g, '') // Excel rejects names starting or ending with '
         .trim()
         .slice(0, 31)
         .trim() || 'Table';

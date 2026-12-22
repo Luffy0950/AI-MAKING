@@ -1,7 +1,7 @@
 import type { UIMessage } from 'ai';
 import type { ParsedFile } from '@/lib/report/math';
 import { kindOf } from './accept';
-import { describeFile, readCsv, readDocx, readXlsx, truncate } from './read';
+import { decodeText, describeFile, readCsv, readDocx, readXlsx, truncate } from './read';
 
 type Part = UIMessage['parts'][number];
 type FilePart = Extract<Part, { type: 'file' }>;
@@ -31,12 +31,12 @@ async function readLive(part: FilePart): Promise<{ part: Part; parsed?: ParsedFi
     const buf = dataUrlToBuffer(part.url);
     const header = `--- File: ${name} ---\n`;
     if (kind === 'xlsx' || kind === 'csv') {
-      const sheets = kind === 'xlsx' ? await readXlsx(buf) : readCsv(buf.toString('utf8'));
+      const sheets = kind === 'xlsx' ? await readXlsx(buf) : readCsv(decodeText(buf));
       const parsed: ParsedFile = { name, sheets };
       return { part: textPart(header + truncate(describeFile(parsed))), parsed };
     }
     if (kind === 'docx') return { part: textPart(header + truncate(await readDocx(buf))) };
-    if (kind === 'text') return { part: textPart(header + truncate(buf.toString('utf8'))) };
+    if (kind === 'text') return { part: textPart(header + truncate(decodeText(buf))) };
     return { part: textPart(`[Could not read ${name}: unsupported file type]`) };
   } catch (err) {
     const reason = err instanceof Error ? err.message.split('\n')[0] : 'unknown error';

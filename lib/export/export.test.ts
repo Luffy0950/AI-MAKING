@@ -118,3 +118,11 @@ it('keeps codes with leading zeros as text but writes plain numbers as numbers',
   expect(ws.getRow(3).getCell(1).value).toBe(0);
   expect(ws.getRow(3).getCell(2).value).toBe(0.5);
 });
+
+it('makes sheet names Excel accepts: no "History", no edge apostrophes', async () => {
+  expect(sheetNames(['History', "'Q4' Sales"])).toEqual(['History (2)', 'Q4\' Sales']);
+  const table = { type: 'table' as const, columns: ['a'], rows: [['1']] };
+  await expect(
+    renderXlsx({ title: 'T', sections: [{ heading: 'History', blocks: [table] }, { heading: "'Q4' Sales", blocks: [table] }] }),
+  ).resolves.toBeInstanceOf(Buffer);
+});

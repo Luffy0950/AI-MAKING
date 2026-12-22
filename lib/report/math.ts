@@ -1,5 +1,6 @@
 export type Cell = string | number | null;
-export type Sheet = { name: string; columns: string[]; rows: Cell[][] };
+/** totalRows: Total/Subtotal rows found in the file and left out of `rows`, so sums aren't doubled. */
+export type Sheet = { name: string; columns: string[]; rows: Cell[][]; totalRows?: number };
 export type ParsedFile = { name: string; sheets: Sheet[] };
 
 export type CalcOp = 'sum' | 'average' | 'min' | 'max' | 'count';
