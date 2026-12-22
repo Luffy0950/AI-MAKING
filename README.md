@@ -95,9 +95,16 @@ It prints a starting password once. Keep it for step 2.
 **2. Start it for the network.**
 
 ```
-npm run build
-npm start -- -H 0.0.0.0 -p 3000
+npm run office:start
+npm run office:autostart
 ```
+
+`office:start` runs the fast (production) version in the background, with no window. The first time, and after every code update (for example `git pull`), it rebuilds first, which takes about a minute. If B-AI crashes it restarts by itself within a few seconds. `office:autostart` makes it start whenever you sign in to Windows (a shortcut in your Startup folder; no admin needed).
+
+- Stop it: `npm run office:stop`. Start it again: `npm run office:start`.
+- Turn off the start at sign-in: `npm run office:autostart:off`.
+- Logs: `logs/server.log` (B-AI's own output) and `logs/start.log` (starts, stops, rebuilds).
+- `npm run dev` (the test version) can't run at the same time: stop one before starting the other.
 
 The `.env.local` keys (`GOOGLE_GENERATIVE_AI_API_KEY` and the others you set up earlier) must be on this PC; everyone shares them.
 
@@ -108,7 +115,6 @@ Once it is running, open it in a browser and sign in with the starting password 
 - Allow port 3000 in Windows Firewall for **Private** networks only (Windows Defender Firewall > Advanced settings > Inbound Rules > New Rule > Port > TCP 3000 > Allow > tick only Private).
 - Give the PC a fixed IP address (in the router, or in the PC's network settings), so the link does not change.
 - Share `http://<that-ip>:3000` with co-workers.
-- Optional: use Windows Task Scheduler to run the start command when the PC starts (trigger "At startup", action: run `npm start -- -H 0.0.0.0 -p 3000` in the project folder).
 
 **4. Back up the database.** Run:
 
@@ -123,7 +129,7 @@ It writes a safe copy to `backups/b-ai-YYYY-MM-DD.db` (a second backup the same 
 - **Plain http.** Passwords and the sign-in cookie travel unencrypted on the office network. That is fine for a trial on a trusted network; HTTPS on the network is a possible later step.
 - **Shared free AI limits.** Everyone uses the same free keys, so "Free limit reached" will happen more often. The backup AIs help.
 - **Don't paste sensitive personal data** (for example customer records). Gemini's free plan may use what people send to improve its models.
-- **The PC must stay on.** If it is off, nobody can use B-AI.
+- **The PC must stay on and signed in.** B-AI starts when you sign in to Windows; if the PC is off or nobody is signed in, nobody can use B-AI.
 
 ## Scripts
 
@@ -135,6 +141,8 @@ It writes a safe copy to `backups/b-ai-YYYY-MM-DD.db` (a second backup the same 
 | `npm run build` | Production build |
 | `npm run user:add -- [--admin] <username> "<Name>"` | Create an account and print its starting password |
 | `npm run backup` | Save a copy of the database to `backups/` |
+| `npm run office:start` / `office:stop` | Start (in the background, rebuilding if needed) or stop the fast version for the office |
+| `npm run office:autostart` / `office:autostart:off` | Start B-AI at Windows sign-in, or stop doing that |
 
 ## Project layout
 
