@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEven
 import { Message } from './Message';
 import { AttachmentBar } from './AttachmentBar';
 import { ACCEPT, checkFiles } from '@/lib/files/accept';
-import { appVersions, reportVersions } from '@/lib/report/versions';
+import { appVersions, latestAppId, reportVersions } from '@/lib/report/versions';
 
 const PRIVACY_NOTE = "Free tier: don't paste confidential or sensitive data.";
 function goTo(path: string) {
@@ -70,6 +70,7 @@ export function Chat({ id, initialMessages, onSave }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const versions = useMemo(() => new Map([...reportVersions(messages), ...appVersions(messages)]), [messages]);
+  const newestApp = useMemo(() => latestAppId(messages), [messages]);
   const busy = status === 'submitted' || status === 'streaming';
 
   useEffect(() => {
@@ -150,7 +151,9 @@ export function Chat({ id, initialMessages, onSave }: Props) {
               showSuggestions={i === lastAssistantIndex && !busy}
               onSuggestion={send}
               versions={versions}
-              live={busy && i === lastAssistantIndex}
+              // Only the answer being written now: while a new question is sent, the last answer is finished.
+              live={busy && i === messages.length - 1 && m.role === 'assistant'}
+              latestAppId={newestApp}
             />
           ))}
           {status === 'submitted' && <p className="text-sm text-zinc-500">Thinking…</p>}

@@ -12,10 +12,12 @@ const buttonClass =
  * touch B-AI). Run again and Stop live outside the frame, so they work even
  * when the app inside is stuck.
  */
-export function AppPreview({ language, code }: { language: PreviewLanguage; code: string }) {
+export function AppPreview({ language, code, autoStart = true }: { language: PreviewLanguage; code: string; autoStart?: boolean }) {
   const [run, setRun] = useState(0);
   // 'idle': console programs wait for Run; 'stopped': the user pressed Stop.
-  const [state, setState] = useState<'running' | 'idle' | 'stopped'>(startsAutomatically(language) ? 'running' : 'idle');
+  const [state, setState] = useState<'running' | 'idle' | 'stopped'>(
+    autoStart && startsAutomatically(language) ? 'running' : 'idle',
+  );
   const doc = useMemo(() => buildPreviewDoc(language, code), [language, code]);
 
   return (
@@ -37,7 +39,7 @@ export function AppPreview({ language, code }: { language: PreviewLanguage; code
       </div>
       {state !== 'running' ? (
         <p className="flex h-[360px] items-center justify-center text-sm text-zinc-500">
-          {state === 'idle' ? 'Press Run to start the program.' : 'Stopped.'}
+          {state === 'idle' ? (language === 'html' ? 'Press Run to open the app.' : 'Press Run to start the program.') : 'Stopped.'}
         </p>
       ) : (
         <iframe

@@ -127,12 +127,17 @@ const JS_TYPES = new Set(['', 'text/javascript', 'application/javascript', 'modu
  */
 function guardHtml(html: string, limitMs: number): string {
   let found = false;
-  const guarded = html.replace(/(<script\b([^>]*)>)([\s\S]*?)(<\/script\s*>)/gi, (all, open: string, attrs: string, body: string, close: string) => {
-    if (/\bsrc\s*=/i.test(attrs)) {
+  // Comments and <textarea> text are kept as they are: "<script>" inside them isn't a script.
+  // An opening tag's attributes may hold quoted ">" characters.
+  const pattern =
+    /(<!--[\s\S]*?-->)|(<textarea\b[\s\S]*?<\/textarea\s*>)|(<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>)([\s\S]*?)(<\/script\s*>)/gi;
+  const guarded = html.replace(pattern, (all, comment, textarea, open: string, attrs: string, body: string, close: string) => {
+    if (comment || textarea) return all;
+    if (/(?<![\w-])src\s*=/i.test(attrs)) {
       found = true;
       return all;
     }
-    const type = /\btype\s*=\s*["']?([^"'\s>]*)/i.exec(attrs)?.[1].toLowerCase() ?? '';
+    const type = (/(?<![\w-])type\s*=\s*["']?([^"'>]*)/i.exec(attrs)?.[1] ?? '').split(';')[0].trim().toLowerCase();
     if (!JS_TYPES.has(type)) return all;
     found = true;
     return open + guardLoops(body) + close;

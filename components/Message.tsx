@@ -11,7 +11,7 @@ import { Sources } from './Sources';
 import { SuggestionChips } from './SuggestionChips';
 import { ReportCard } from './ReportCard';
 import { AppCard } from './AppCard';
-import { appPartStatuses } from '@/lib/app/status';
+import { APP_FAILED, appPartStatuses } from '@/lib/app/status';
 import type { AppInput } from '@/lib/app/schema';
 import { fileIcon } from './AttachmentBar';
 import type { ReportOutline } from '@/lib/report/outline';
@@ -25,14 +25,15 @@ type Props = {
   versions: Map<string, number>;
   /** True while this message's answer is still streaming. */
   live: boolean;
+  /** toolCallId of the newest app in the chat: only its HTML preview starts by itself. */
+  latestAppId?: string;
 };
 
 type ReportPart = { type: 'tool-create_report'; toolCallId: string; state: string; input?: ReportOutline; output?: { ok?: boolean } };
 type AppPart = { type: 'tool-create_app'; toolCallId: string; state: string; input?: AppInput; output?: { ok?: boolean } };
 
-const TOO_BIG = 'This app was too big to finish. Ask for a smaller or simpler version.';
 
-export function Message({ message, showSuggestions, onSuggestion, versions, live }: Props) {
+export function Message({ message, showSuggestions, onSuggestion, versions, live, latestAppId }: Props) {
   const text = message.parts.map((p) => (p.type === 'text' ? p.text : '')).join('');
 
   if (message.role === 'user') {
@@ -109,14 +110,19 @@ export function Message({ message, showSuggestions, onSuggestion, versions, live
       {writing && <p className="not-prose text-sm text-zinc-500">Writing report…</p>}
       {apps.map(({ part, status }) =>
         status === 'done' && part.input ? (
-          <AppCard key={part.toolCallId} app={part.input} version={versions.get(part.toolCallId) ?? 1} />
+          <AppCard
+            key={part.toolCallId}
+            app={part.input}
+            version={versions.get(part.toolCallId) ?? 1}
+            autoStart={part.toolCallId === latestAppId}
+          />
         ) : status === 'building' ? (
           <p key={part.toolCallId} className="not-prose text-sm text-zinc-500">
             Building your app…
           </p>
-        ) : status === 'too-big' ? (
+        ) : status === 'failed' ? (
           <p key={part.toolCallId} className="not-prose text-sm text-amber-700 dark:text-amber-400">
-            {TOO_BIG}
+            {APP_FAILED}
           </p>
         ) : null,
       )}

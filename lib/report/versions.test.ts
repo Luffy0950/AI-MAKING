@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import type { UIMessage } from 'ai';
-import { appVersions, chainVersions, reportVersions } from './versions';
+import { appVersions, chainVersions, latestAppId, reportVersions } from './versions';
 
 const report = (id: string, title: string, revises?: string, state = 'output-available') =>
   ({
@@ -67,4 +67,9 @@ it('gives both versions of one app the same chain number', () => {
   const c = chainVersions([asst(app('a', 'Calc')), asst(app('b', 'Calc (blue)', 'Calc')), asst(app('c', 'Todo'))], 'tool-create_app');
   expect(c.get('a')!.chain).toBe(c.get('b')!.chain);
   expect(c.get('c')!.chain).not.toBe(c.get('a')!.chain);
+});
+
+it('finds the newest finished app in the chat', () => {
+  expect(latestAppId([asst(app('a', 'Calc')), asst(report('r', 'Weekly')), asst(app('b', 'Todo')), asst(app('c', 'X', undefined, 'input-streaming'))])).toBe('b');
+  expect(latestAppId([asst(report('r', 'Weekly'))])).toBeUndefined();
 });

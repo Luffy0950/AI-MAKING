@@ -1,15 +1,26 @@
-export type AppPartStatus = 'building' | 'done' | 'too-big' | 'hidden';
+export type AppPartStatus = 'building' | 'done' | 'failed' | 'hidden';
+
+/** Shown when an app call failed and the answer ended without a working try. */
+export const APP_FAILED = "B-AI couldn't finish this app. Ask again, maybe for a simpler version.";
+
+type Part = { state?: string; output?: { ok?: boolean } };
 
 /**
  * What the chat shows for one create_app call. `live` is true while this
- * message's answer is still streaming: a call left unfinished after that was
- * cut off (the app was too long for the AI's answer).
+ * message's answer is still streaming: until then a failed try may be retried,
+ * so it shows as building. After that, an unfinished or failed call is failed
+ * (it may have been cut off, or its check found problems the AI didn't fix).
  */
-export function appPartStatus(part: { state?: string; output?: { ok?: boolean } }, live: boolean): AppPartStatus {
-  if (part.state === 'input-streaming' || part.state === 'input-available') return live ? 'building' : 'too-big';
-  // A failed call while the answer is still coming: the AI may retry.
-  if (part.state === 'output-error') return live ? 'building' : 'too-big';
-  if (part.state === 'output-available') return part.output?.ok === false ? 'hidden' : 'done';
+export function appPartStatus(part: Part, live: boolean): AppPartStatus {
+  if (part.state === 'output-available' && part.output?.ok !== false) return 'done';
+  if (
+    part.state === 'input-streaming' ||
+    part.state === 'input-available' ||
+    part.state === 'output-error' ||
+    part.state === 'output-available'
+  ) {
+    return live ? 'building' : 'failed';
+  }
   return 'hidden';
 }
 
@@ -17,10 +28,10 @@ export function appPartStatus(part: { state?: string; output?: { ok?: boolean } 
  * Statuses for all create_app calls of one message, in order. An unfinished or
  * failed try is hidden when a later try in the same message is building or done.
  */
-export function appPartStatuses(parts: { state?: string; output?: { ok?: boolean } }[], live: boolean): AppPartStatus[] {
+export function appPartStatuses(parts: Part[], live: boolean): AppPartStatus[] {
   const statuses = parts.map((p) => appPartStatus(p, live));
   return statuses.map((s, i) =>
-    (s === 'too-big' || s === 'building') && statuses.slice(i + 1).some((later) => later === 'done' || later === 'building')
+    (s === 'failed' || s === 'building') && statuses.slice(i + 1).some((later) => later === 'done' || later === 'building')
       ? 'hidden'
       : s,
   );

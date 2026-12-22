@@ -54,3 +54,8 @@ export function reportVersions(messages: UIMessage[]): Map<string, number> {
 export function appVersions(messages: UIMessage[]): Map<string, number> {
   return versionsOnly(chainVersions(messages, 'tool-create_app'));
 }
+
+/** toolCallId of the newest finished app in the chat, if any. */
+export function latestAppId(messages: UIMessage[]): string | undefined {
+  return [...chainVersions(messages, 'tool-create_app').keys()].at(-1);
+}
