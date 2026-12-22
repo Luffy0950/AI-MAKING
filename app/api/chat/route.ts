@@ -17,6 +17,7 @@ import { withFallbacks } from '@/lib/models';
 import { buildBackups } from '@/lib/backups';
 import { toBackupPrompt } from '@/lib/files/backup-prompt';
 import { requireUser } from '@/lib/auth/guard';
+import { trimOldAppCode } from '@/lib/app/trim-history';
 
 export const maxDuration = 60;
 
@@ -39,7 +40,8 @@ export async function POST(req: Request) {
   const result = streamText({
     model,
     instructions: SYSTEM_PROMPT,
-    messages: await convertToModelMessages(prepared),
+    // Only the newest version of each app keeps its full code (saves the free quota).
+    messages: await convertToModelMessages(trimOldAppCode(prepared)),
     tools: buildTools({ files, tavilyKey: process.env.TAVILY_API_KEY, googleSearch: WEB_SEARCH }),
     // Room to search, analyze tables, calculate, build the report, then answer.
     stopWhen: isStepCount(8),
