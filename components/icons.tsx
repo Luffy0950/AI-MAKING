@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react';
+import type { CSSProperties, SVGProps } from 'react';
 
 // Line icons in one style (24 grid, 2px round strokes). Decorative: the button around them carries the label.
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
@@ -113,12 +113,24 @@ export function BMark({ size = 32, className }: { size?: number; className?: str
   );
 }
 
-/** "B-AI": blue gradient "B-", dark "AI". */
-export function Wordmark({ className = '' }: { className?: string }) {
+/** "B-AI" in wide heavy letters: blue gradient "B-", near-black "AI", soft shadow (as in the mockup). */
+export function Wordmark({ className = '', style }: { className?: string; style?: CSSProperties }) {
   return (
-    <span className={`font-black tracking-tight ${className}`}>
-      <span className="bg-gradient-to-br from-blue-500 to-blue-700 bg-clip-text text-transparent">B-</span>
-      <span className="text-slate-900 dark:text-slate-100">AI</span>
+    <span style={style} className={`inline-block font-display font-black tracking-tight [font-stretch:125%] drop-shadow-[0_3px_2px_rgba(0,0,0,0.25)] ${className}`}>
+      <span className="bg-gradient-to-b from-[#2f9bff] to-[#0047d9] bg-clip-text text-transparent">B-</span>
+      <span className="text-[#0d1912] dark:text-slate-100">AI</span>
+    </span>
+  );
+}
+
+/** The blue gradient letter B on its own, used beside the greeting. */
+export function BLetter({ className = '' }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block bg-gradient-to-b from-[#2f9bff] to-[#0047d9] bg-clip-text font-display font-black text-transparent [font-stretch:125%] drop-shadow-[0_2px_1px_rgba(0,0,0,0.25)] ${className}`}
+    >
+      B
     </span>
   );
 }

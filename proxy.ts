@@ -13,6 +13,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // The app icon must load on /welcome and /login, before anyone is signed in.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg).*)'],
+  // The app icon and the welcome pictures must load before anyone is signed in.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|art/).*)'],
 };

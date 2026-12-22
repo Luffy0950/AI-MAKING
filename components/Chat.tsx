@@ -8,7 +8,7 @@ import { AttachmentBar } from './AttachmentBar';
 import { ACCEPT, checkFiles } from '@/lib/files/accept';
 import { appVersions, latestAppId, reportVersions } from '@/lib/report/versions';
 import { greeting } from '@/lib/greeting';
-import { ArrowUpIcon, BMark, PlusIcon, StopIcon } from './icons';
+import { ArrowUpIcon, BLetter, PlusIcon, StopIcon } from './icons';
 
 const PRIVACY_NOTE = "Free tier: don't paste confidential or sensitive data.";
 function goTo(path: string) {
@@ -139,7 +139,7 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
           e.preventDefault();
           send(input);
         }}
-        className="rounded-3xl bg-[#f1f3f7] p-3 ring-1 ring-slate-900/5 transition focus-within:bg-white focus-within:shadow-lg focus-within:shadow-blue-900/5 focus-within:ring-blue-500/40 dark:bg-slate-800 dark:focus-within:bg-slate-800"
+        className={`rounded-[32px] bg-[#c9d1db] px-4 pt-4 pb-2 transition focus-within:shadow-lg focus-within:shadow-slate-900/10 dark:bg-slate-800 ${empty ? 'min-h-[146px]' : ''}`}
       >
         <input
           ref={fileInputRef}
@@ -160,20 +160,20 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
-          rows={empty ? 3 : 1}
+          rows={empty ? 2 : 1}
           placeholder="Ask anything..."
-          className="block max-h-48 w-full resize-none bg-transparent px-2 py-1 text-base text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
+          className="block max-h-48 w-full resize-none bg-transparent px-2 py-1 text-base text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100"
         />
-        <div className="mt-2 flex items-center justify-between">
+        <div className={`flex items-center justify-between ${empty ? 'mt-6' : 'mt-1'}`}>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={busy}
             aria-label="Attach files"
             title="Attach PDF, Word, Excel, CSV or text files"
-            className="grid size-10 place-items-center rounded-full text-slate-600 ring-1 ring-slate-300 transition hover:bg-white hover:text-blue-600 hover:ring-blue-400 disabled:opacity-40 dark:text-slate-300 dark:ring-slate-600 dark:hover:bg-slate-700"
+            className="-ml-2 grid size-11 place-items-center rounded-full text-black transition hover:bg-white/50 disabled:opacity-40 dark:text-slate-100 dark:hover:bg-slate-700"
           >
-            <PlusIcon size={20} />
+            <PlusIcon size={30} strokeWidth={1.8} />
           </button>
           {busy ? (
             <button
@@ -189,14 +189,14 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
               type="submit"
               disabled={!canSend}
               aria-label="Send"
-              className="grid size-10 place-items-center rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 disabled:bg-slate-300 disabled:shadow-none dark:disabled:bg-slate-600"
+              className="grid size-10 place-items-center rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 disabled:opacity-0"
             >
               <ArrowUpIcon size={20} />
             </button>
           )}
         </div>
       </form>
-      <p className="mt-2 text-center text-xs text-slate-500">{PRIVACY_NOTE}</p>
+      {!empty && <p className="mt-2 text-center text-xs text-slate-500">{PRIVACY_NOTE}</p>}
     </div>
   );
 
@@ -220,15 +220,12 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
       )}
       {empty ? (
         <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-16">
-          <div className="chat-hello w-full max-w-3xl">
-            <h1 className="mb-8 flex items-center justify-center gap-3 text-center text-3xl font-bold tracking-tight text-slate-800 sm:text-4xl dark:text-slate-100">
-              <BMark size={44} className="shrink-0 drop-shadow-sm" />
+          <div className="chat-hello w-full max-w-[566px]">
+            <h1 className="mb-3 flex items-center justify-center gap-4 text-center text-[2.1rem] leading-none font-bold tracking-tight text-black uppercase sm:text-[2.35rem] dark:text-slate-100">
+              <BLetter className="text-[2.6rem]" />
               {greeting(new Date().getHours(), userName)}
             </h1>
             {composer}
-            <p className="mt-4 text-center text-sm text-slate-500">
-              Attach Excel, CSV, PDF or Word files, or ask for a report or a small app.
-            </p>
           </div>
         </div>
       ) : (

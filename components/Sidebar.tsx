@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ChatSummary } from '@/lib/db/chats';
 import type { User } from '@/lib/db/users';
-import { ChatIcon, LogOutIcon, MoreVerticalIcon, PlusIcon, TrashIcon, UsersIcon, Wordmark } from './icons';
+import { LogOutIcon, MoreVerticalIcon, PlusIcon, TrashIcon, UsersIcon, Wordmark } from './icons';
 
 type Props = {
   chats: ChatSummary[];
@@ -18,48 +18,41 @@ type Props = {
 
 export function Sidebar({ chats, user, activeId, onSelect, onNew, onDelete, onSignOut, banner }: Props) {
   return (
-    <aside className="flex w-64 shrink-0 flex-col bg-[#eef1f6] dark:bg-slate-900">
-      <div className="px-5 pt-5 text-3xl leading-none">
+    <aside className="flex w-56 shrink-0 flex-col bg-[#dfe4ea] text-black dark:bg-slate-900 dark:text-slate-100">
+      <div className="pt-6 text-center text-[2.1rem] leading-none">
         <Wordmark />
       </div>
       <button
         type="button"
         onClick={onNew}
-        className="mx-3 mt-5 mb-3 flex min-h-11 items-center gap-2 rounded-xl bg-white px-3 text-sm font-semibold text-slate-800 shadow-sm ring-1 ring-slate-900/5 transition hover:shadow-md hover:ring-blue-500/30 focus-visible:outline-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100"
+        className="mx-auto mt-7 mb-4 flex min-h-11 items-center gap-6 rounded-xl px-5 text-lg font-bold tracking-wide transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-blue-600"
       >
-        <span className="grid size-6 place-items-center rounded-lg bg-blue-600 text-white">
-          <PlusIcon size={16} />
-        </span>
-        New chat
+        <PlusIcon size={16} strokeWidth={3} />
+        NEW
       </button>
       {banner}
-      <nav aria-label="Chats" className="flex-1 overflow-y-auto px-2 pb-3">
-        {chats.length > 0 && <p className="px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-slate-500 uppercase">Recent</p>}
-        {chats.length === 0 && <p className="px-3 py-2 text-sm text-slate-500">No chats yet.</p>}
+      <nav aria-label="Chats" className="flex-1 overflow-y-auto px-3 pb-3">
         {chats.map((c) => (
           <div
             key={c.id}
             className={`group flex items-center rounded-lg text-sm transition-colors ${
-              c.id === activeId
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
-                : 'text-slate-700 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-slate-800/60'
+              c.id === activeId ? 'bg-white/80 font-semibold dark:bg-slate-800' : 'hover:bg-white/50 dark:hover:bg-slate-800/60'
             }`}
           >
             <button
               type="button"
               onClick={() => onSelect(c.id)}
-              className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left"
+              className="min-w-0 flex-1 truncate px-3 py-2 text-left"
               title={c.title}
               aria-current={c.id === activeId ? 'true' : undefined}
             >
-              <ChatIcon size={16} className="shrink-0 text-slate-400" />
-              <span className="truncate">{c.title}</span>
+              {c.title}
             </button>
             <button
               type="button"
               onClick={() => onDelete(c.id)}
               aria-label={`Delete chat ${c.title}`}
-              className="mr-1 grid size-8 shrink-0 place-items-center rounded-md text-slate-400 opacity-0 transition group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus:opacity-100"
+              className="mr-1 grid size-8 shrink-0 place-items-center rounded-md text-slate-500 opacity-0 transition group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus:opacity-100"
             >
               <TrashIcon size={15} />
             </button>
@@ -89,12 +82,9 @@ function UserRow({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   }, [open]);
 
   return (
-    <div ref={boxRef} className="relative m-3 flex items-center gap-3 rounded-xl bg-white/70 p-2 pl-3 dark:bg-slate-800/70">
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-sm font-bold text-white">
-        {user.displayName.trim().charAt(0).toUpperCase() || '?'}
-      </span>
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold" title={user.displayName}>
-        {user.displayName}
+    <div ref={boxRef} className="relative flex h-[70px] items-center gap-2 bg-[#d3d9e1] pr-1 pl-3 dark:bg-slate-800">
+      <span className="min-w-0 flex-1 truncate text-lg font-bold uppercase" title={user.displayName}>
+        {user.displayName.trim().split(/\s+/)[0]}
       </span>
       <button
         type="button"
@@ -102,14 +92,14 @@ function UserRow({ user, onSignOut }: { user: User; onSignOut: () => void }) {
         aria-label="Account menu"
         aria-haspopup="menu"
         aria-expanded={open}
-        className="grid size-9 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:hover:bg-slate-700"
+        className="grid h-12 w-9 place-items-center rounded-lg text-black transition hover:bg-black/5 dark:text-slate-100"
       >
-        <MoreVerticalIcon size={18} />
+        <MoreVerticalIcon size={30} strokeWidth={4.5} />
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 bottom-full mb-2 w-48 overflow-hidden rounded-xl bg-white p-1 text-sm shadow-xl ring-1 ring-slate-900/10 dark:bg-slate-800"
+          className="absolute right-2 bottom-full mb-2 w-48 overflow-hidden rounded-xl bg-white p-1 text-sm shadow-xl ring-1 ring-slate-900/10 dark:bg-slate-800"
         >
           {user.role === 'admin' && (
             <a role="menuitem" href="/admin" className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">
