@@ -5,44 +5,40 @@ import {
   isStepCount,
   streamText,
   toUIMessageStream,
-  type ToolSet,
   type UIMessage,
 } from 'ai';
-import { z } from 'zod';
 import { MODEL_ID, WEB_SEARCH } from '@/lib/config';
 import { SYSTEM_PROMPT } from '@/lib/system-prompt';
 import { friendlyError } from '@/lib/errors';
-import { tavilySearch } from '@/lib/tavily';
+import { prepareMessages } from '@/lib/files/prepare';
+import { buildTools } from '@/lib/tools';
+import { repairReportInput } from '@/lib/report/repair';
 
 export const maxDuration = 60;
 
-/** Web search: Tavily when TAVILY_API_KEY is set, otherwise Gemini's Google Search if enabled. */
-function searchTools(): ToolSet | undefined {
-  const tavilyKey = process.env.TAVILY_API_KEY;
-  if (tavilyKey) {
-    return {
-      web_search: {
-        description:
-          'Search the web for current or checkable facts. Use it for recent events, versions, prices, statistics, or anything you are not sure about.',
-        inputSchema: z.object({ query: z.string().describe('A short, specific web search query.') }),
-        execute: async ({ query }: { query: string }) => tavilySearch(query, tavilyKey),
-      },
-    };
-  }
-  if (WEB_SEARCH) return { google_search: google.tools.googleSearch({}) };
-  return undefined;
-}
-
 export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
+  // Turn attached Excel/CSV/Word/text files into text the model can read; PDFs pass through.
+  const { messages: prepared, files } = await prepareMessages(messages);
 
   const result = streamText({
     model: google(MODEL_ID),
     instructions: SYSTEM_PROMPT,
-    messages: await convertToModelMessages(messages),
-    tools: searchTools(),
-    // Let the model search, read the results, then answer (up to 5 steps).
-    stopWhen: isStepCount(5),
+    messages: await convertToModelMessages(prepared),
+    tools: buildTools({ files, tavilyKey: process.env.TAVILY_API_KEY, googleSearch: WEB_SEARCH }),
+    // Room to search, analyze tables, calculate, build the report, then answer.
+    stopWhen: isStepCount(8),
+    // Fix small slips in create_report calls (e.g. block type "p") instead of spending a retry.
+    repairToolCall: async ({ toolCall }) => {
+      if (toolCall.toolName !== 'create_report') return null;
+      try {
+        const before = JSON.parse(toolCall.input);
+        const after = JSON.stringify(repairReportInput(before));
+        return after === JSON.stringify(before) ? null : { ...toolCall, input: after };
+      } catch {
+        return null;
+      }
+    },
     abortSignal: req.signal,
   });
 

@@ -48,3 +48,8 @@ it('builds titles from the first user message', () => {
   expect(titleFrom([userMsg('  short  ')])).toBe('short');
   expect(titleFrom([])).toBe('New chat');
 });
+
+it('titles a file-only chat with the file name', () => {
+  const m = { id: 'u', role: 'user', parts: [{ type: 'text', text: '' }, { type: 'file', mediaType: 'text/csv', filename: 'inventory.csv', url: '' }] } as UIMessage;
+  expect(titleFrom([m])).toBe('inventory.csv');
+});

@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // pdfmake reads its font files from disk at runtime; bundling breaks those paths.
+  serverExternalPackages: ["pdfmake", "exceljs"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
