@@ -4,6 +4,7 @@ import type { UIMessage } from 'ai';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Chat } from '@/components/Chat';
+import { ImportLocalChats } from '@/components/ImportLocalChats';
 import { Sidebar } from '@/components/Sidebar';
 import { stripFilesForStorage } from '@/lib/files/storage';
 import {
@@ -130,6 +131,7 @@ export default function Home() {
         onNew={startNew}
         onDelete={remove}
         onSignOut={handleSignOut}
+        banner={<ImportLocalChats save={(c) => putChat(c.id, stripFilesForStorage(c.messages))} onMoved={refresh} />}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         {notice && (
