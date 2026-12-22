@@ -18,9 +18,8 @@ import {
   signOut,
 } from '@/lib/chats-client';
 import type { ChatSummary } from '@/lib/db/chats';
+import { newId } from '@/lib/id';
 import type { User } from '@/lib/db/users';
-
-const newId = () => crypto.randomUUID();
 
 export default function Home() {
   const router = useRouter();
