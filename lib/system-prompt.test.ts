@@ -26,3 +26,7 @@ it('has the research rules: search first, cite [n], official first, admit gaps, 
   expect(SYSTEM_PROMPT).toContain("**B-AI's explanation (not from a source):**");
   expect(SYSTEM_PROMPT).not.toContain('citation numbers like [1] yourself');
 });
+
+it('no longer asks for follow-up suggestions under answers', () => {
+  expect(SYSTEM_PROMPT).not.toContain('suggestions');
+});

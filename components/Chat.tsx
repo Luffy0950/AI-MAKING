@@ -164,7 +164,6 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
     });
   }
 
-  const lastAssistantIndex = messages.findLastIndex((m) => m.role === 'assistant');
 
   const empty = messages.length === 0;
   const canSend = Boolean(input.trim()) || pending.length > 0;
@@ -311,8 +310,6 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
                 <Message
                   key={m.id}
                   message={m}
-                  showSuggestions={i === lastAssistantIndex && !busy}
-                  onSuggestion={send}
                   versions={versions}
                   // Only the answer being written now: while a new question is sent, the last answer is finished.
                   live={busy && i === messages.length - 1 && m.role === 'assistant'}

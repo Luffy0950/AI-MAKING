@@ -9,7 +9,6 @@ import { getSources } from '@/lib/sources';
 import { checkCitations } from '@/lib/citations';
 import { CodeBlock } from './CodeBlock';
 import { Sources } from './Sources';
-import { SuggestionChips } from './SuggestionChips';
 import { ReportCard } from './ReportCard';
 import { AppCard } from './AppCard';
 import { APP_FAILED, appPartStatuses } from '@/lib/app/status';
@@ -21,9 +20,6 @@ import type { ReportOutline } from '@/lib/report/outline';
 
 type Props = {
   message: UIMessage;
-  /** Show suggestion chips (only for the latest finished answer). */
-  showSuggestions: boolean;
-  onSuggestion: (text: string) => void;
   /** Version number of each create_report and create_app call in the chat, by toolCallId. */
   versions: Map<string, number>;
   /** True while this message's answer is still streaming. */
@@ -39,7 +35,7 @@ type ReportPart = { type: 'tool-create_report'; toolCallId: string; state: strin
 type AppPart = { type: 'tool-create_app'; toolCallId: string; state: string; input?: AppInput; output?: { ok?: boolean } };
 
 
-export function Message({ message, showSuggestions, onSuggestion, versions, live, latestAppId, rating, onRate }: Props) {
+export function Message({ message, versions, live, latestAppId, rating, onRate }: Props) {
   const text = message.parts.map((p) => (p.type === 'text' ? p.text : '')).join('');
 
   if (message.role === 'user') {
@@ -76,7 +72,8 @@ export function Message({ message, showSuggestions, onSuggestion, versions, live
 
   // Text from each step (before and after a web search) is its own part: keep them as separate paragraphs.
   const answer = message.parts.flatMap((p) => (p.type === 'text' && p.text ? [p.text] : [])).join('\n\n');
-  const { body: rawBody, suggestions } = parseSuggestions(answer);
+  // Older answers end with a suggestions block; it stays hidden.
+  const { body: rawBody } = parseSuggestions(answer);
   // Only sources this answer's search really opened: [n] becomes a link, invented links are removed.
   const sources = getSources(message);
   const { body, cited, removed } = checkCitations(rawBody, sources);
@@ -155,7 +152,6 @@ export function Message({ message, showSuggestions, onSuggestion, versions, live
       )}
       <Sources sources={sources} cited={cited} removed={removed} />
       {!live && onRate && (body || done.length > 0 || apps.length > 0) && <Feedback rating={rating} onRate={onRate} />}
-      {showSuggestions && <SuggestionChips items={suggestions} onPick={onSuggestion} />}
     </div>
   );
 }
