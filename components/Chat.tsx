@@ -9,7 +9,23 @@ import { ACCEPT, checkFiles } from '@/lib/files/accept';
 import { reportVersions } from '@/lib/report/versions';
 
 const PRIVACY_NOTE = "Free tier: don't paste confidential or sensitive data.";
-const transport = new DefaultChatTransport({ api: '/api/chat' });
+function goTo(path: string) {
+  window.location.assign(path);
+}
+
+const transport = new DefaultChatTransport({
+  api: '/api/chat',
+  // A lost session or a starting password sends the person to the right screen instead of an error.
+  fetch: async (input, init) => {
+    const res = await fetch(input, init);
+    if (res.status === 401) goTo('/login');
+    else if (res.status === 403) {
+      const body = await res.clone().json().catch(() => ({}));
+      if ((body as { error?: string }).error === 'must_change_password') goTo('/change-password');
+    }
+    return res;
+  },
+});
 
 // Browsers often leave file.type empty for .csv/.md (and sometimes .docx/.xlsx) on Windows.
 const TYPE_BY_EXT: Record<string, string> = {
