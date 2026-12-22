@@ -61,6 +61,16 @@ Open <http://localhost:3000>.
 
 **After a reload:** reports stay downloadable, but attached files are not saved (they show as greyed "not saved" chips). Attach a file again to ask more about it.
 
+## Building apps
+
+**Ask for an app** in any language, for example "Gawan mo ako ng simpleng calculator" or "make a BMI calculator in Python". An app card appears with **Preview**, **Code** (with Copy) and **Download**. Buttons and labels follow the language you asked in.
+
+**Live preview** works for HTML, JavaScript and Python. HTML apps show right away; JavaScript and Python programs start when you press **Run**, and `input()` asks with a small box. Python downloads about 10 MB the first time each browser uses it, so it needs internet then. Java, C, C++, C#, PHP and others get the code, a **How to run** tab and Download.
+
+**Change an app:** ask, for example "make the buttons blue". You get a new card marked v2.
+
+**Safety:** previews run in a sealed frame that can't see your sign-in or chats. A program stuck in an endless loop is stopped after 3 seconds (B-AI pauses until then); **Stop** and **Run again** reset it.
+
 ## Things to know
 
 - **Free-tier limits:** Gemini's free tier allows only a limited number of requests per minute and per day. If you see "Free limit reached, try again in a minute.", wait and press **Retry**.
