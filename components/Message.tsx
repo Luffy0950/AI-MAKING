@@ -82,7 +82,6 @@ export function Message({ message, versions, live, latestAppId, rating, onRate }
     const t = p as { state?: string; input?: { query?: string } };
     return t.state === 'input-streaming' || t.state === 'input-available' ? [t.input?.query ?? ''] : [];
   });
-  const backup = (message.metadata as { backup?: string } | undefined)?.backup;
   const reports = message.parts.filter((p): p is typeof p & ReportPart => p.type === 'tool-create_report') as ReportPart[];
   const writing = reports.some((r) => r.state === 'input-streaming' || r.state === 'input-available');
   const done = reports.filter((r) => r.state === 'output-available' && r.output?.ok && r.input);
@@ -144,11 +143,6 @@ export function Message({ message, versions, live, latestAppId, rating, onRate }
             {APP_FAILED}
           </p>
         ) : null,
-      )}
-      {backup && (
-        <p className="not-prose mt-2 text-xs text-zinc-500">
-          Answered by the backup AI ({backup}) because Gemini&apos;s free limit was reached.
-        </p>
       )}
       <Sources sources={sources} cited={cited} removed={removed} />
       {!live && onRate && (body || done.length > 0 || apps.length > 0) && <Feedback rating={rating} onRate={onRate} />}
