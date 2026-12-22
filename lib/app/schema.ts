@@ -43,9 +43,9 @@ export const AppSchema = z.object({
   summary: z.string().describe("One or two sentences on what the app does, in the user's language."),
   howToRun: z
     .string()
-    .optional()
+    .nullish()
     .describe("Numbered steps to run it on a PC, in the user's language. Required for languages other than html, javascript and python."),
-  revises: z.string().optional().describe('Title of the earlier app this replaces, when the user asked for a change.'),
+  revises: z.string().nullish().describe('Title of the earlier app this replaces, when the user asked for a change.'),
 });
 export type AppInput = z.infer<typeof AppSchema>;
 

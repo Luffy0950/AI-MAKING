@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { downloadName, validateApp } from './schema';
+import { AppSchema, downloadName, validateApp } from './schema';
 
 const base = { title: 'Calc', language: 'python', filename: 'calc.py', code: 'print(1)', summary: 's' } as const;
 
@@ -35,4 +35,10 @@ it('makes a safe download name with the right extension', () => {
   expect(downloadName('calc.js', 'python')).toBe('calc.js.py');
   expect(downloadName('', 'java')).toBe('app.java');
   expect(downloadName('...', 'other')).toBe('app.txt');
+});
+
+it('accepts null for the optional fields, as some AIs send', () => {
+  expect(AppSchema.safeParse({ ...base, howToRun: null, revises: null }).success).toBe(true);
+  expect(validateApp({ ...base, howToRun: null })).toEqual([]);
+  expect(validateApp({ ...base, language: 'java', filename: 'C.java', howToRun: null })).not.toEqual([]);
 });

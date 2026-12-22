@@ -11,7 +11,7 @@ import { Sources } from './Sources';
 import { SuggestionChips } from './SuggestionChips';
 import { ReportCard } from './ReportCard';
 import { AppCard } from './AppCard';
-import { appPartStatus } from '@/lib/app/status';
+import { appPartStatuses } from '@/lib/app/status';
 import type { AppInput } from '@/lib/app/schema';
 import { fileIcon } from './AttachmentBar';
 import type { ReportOutline } from '@/lib/report/outline';
@@ -79,10 +79,9 @@ export function Message({ message, showSuggestions, onSuggestion, versions, live
   const reports = message.parts.filter((p): p is typeof p & ReportPart => p.type === 'tool-create_report') as ReportPart[];
   const writing = reports.some((r) => r.state === 'input-streaming' || r.state === 'input-available');
   const done = reports.filter((r) => r.state === 'output-available' && r.output?.ok && r.input);
-  const apps = (message.parts.filter((p) => p.type === 'tool-create_app') as unknown as AppPart[]).map((a) => ({
-    part: a,
-    status: appPartStatus(a, live),
-  }));
+  const appParts = message.parts.filter((p) => p.type === 'tool-create_app') as unknown as AppPart[];
+  const appStatuses = appPartStatuses(appParts, live);
+  const apps = appParts.map((part, i) => ({ part, status: appStatuses[i] }));
   return (
     <div className="prose prose-zinc max-w-none dark:prose-invert">
       {searching.map((q, i) => (
