@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest';
 // @ts-expect-error jsdom ships no type declarations.
 import { JSDOM } from 'jsdom';
-import { buildPreviewDoc, guardLoops, LOOP_STOPPED, PREVIEW_SANDBOX, PYODIDE_VERSION, startsAutomatically } from './preview';
+import { buildPreviewDoc, guardLoops, LOOP_STOPPED, PREVIEW_SANDBOX, PYODIDE_VERSION, pythonGuard, startsAutomatically } from './preview';
 
 it('returns a full HTML page unchanged and wraps a fragment with UTF-8', () => {
   const page = '<!DOCTYPE html><html><body>Hi</body></html>';
@@ -93,4 +93,21 @@ it('guards Python with a time check that ignores time spent in input()', () => {
   expect(doc).toContain('sys.settrace');
   expect(doc).toContain('builtins.input');
   expect(doc).toContain(LOOP_STOPPED);
+});
+
+it('puts the loop guard in the head, not inside a comment that mentions <script>', () => {
+  const page =
+    '<html><head><!-- <script src="x.js"></script> --></head><body><p id="x"></p><script>for (let i = 0; i < 3; i++) {} document.getElementById("x").textContent = "ok"</script></body></html>';
+  expect(runDoc(buildPreviewDoc('html', page, { loopLimitMs: 100 })).getElementById('x')!.textContent).toBe('ok');
+});
+
+it('shows a message in an HTML app that the loop guard stopped', () => {
+  const page = '<html><body><script>while (true) {}</script></body></html>';
+  const doc = runDoc(buildPreviewDoc('html', page, { loopLimitMs: 100 }));
+  expect(doc.getElementById('b-ai-loop-stopped')?.textContent).toBe(LOOP_STOPPED);
+});
+
+it('Python guard only checks the clock in the program itself, not in libraries it imports', () => {
+  expect(pythonGuard(3000)).toContain("frame.f_code.co_filename != '<exec>'");
+  expect(pythonGuard(3000)).toContain('builtins.__import__ = _b_guarded_import');
 });

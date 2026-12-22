@@ -91,12 +91,23 @@ export function guardLoops(code: string): string {
  * code running without a break is counted. Answering prompt/alert/confirm
  * restarts the clock: waiting for the user doesn't count.
  */
-const loopGuardScript = (limitMs: number) => `<script>
+const loopGuardScript = (limitMs: number, banner: boolean) => `<script>
 (() => {
-  let started = 0, armed = false;
+  let started = 0, armed = false, shown = false;
   window.__bLoop = () => {
     if (!armed) { armed = true; started = Date.now(); queueMicrotask(() => { armed = false; }); return; }
-    if (Date.now() - started > ${limitMs}) throw new Error(${jsString(LOOP_STOPPED)});
+    if (Date.now() - started > ${limitMs}) {
+      if (${banner} && !shown) {
+        // HTML apps have no console area: show the message on the page itself.
+        shown = true;
+        const note = document.createElement('div');
+        note.id = 'b-ai-loop-stopped';
+        note.textContent = ${jsString(LOOP_STOPPED)};
+        note.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;padding:8px 12px;background:#fef3c7;color:#92400e;font:13px/1.4 system-ui,sans-serif';
+        document.documentElement.appendChild(note);
+      }
+      throw new Error(${jsString(LOOP_STOPPED)});
+    }
   };
   for (const name of ['prompt', 'alert', 'confirm']) {
     const original = window[name];
@@ -109,7 +120,11 @@ const loopGuardScript = (limitMs: number) => `<script>
 
 const JS_TYPES = new Set(['', 'text/javascript', 'application/javascript', 'module']);
 
-/** Guards every inline script of an HTML app and adds the guard before the first script. */
+/**
+ * Guards every inline script of an HTML app (best effort) and puts the guard
+ * at the top of the page: right after <head>, else after <html> or <!DOCTYPE>,
+ * else first. Never at the first "<script" text, which may sit in a comment.
+ */
 function guardHtml(html: string, limitMs: number): string {
   let found = false;
   const guarded = html.replace(/(<script\b([^>]*)>)([\s\S]*?)(<\/script\s*>)/gi, (all, open: string, attrs: string, body: string, close: string) => {
@@ -123,13 +138,14 @@ function guardHtml(html: string, limitMs: number): string {
     return open + guardLoops(body) + close;
   });
   if (!found) return guarded;
-  const first = guarded.search(/<script\b/i);
-  return guarded.slice(0, first) + loopGuardScript(limitMs) + guarded.slice(first);
+  const anchor = /<head\b[^>]*>/i.exec(guarded) ?? /<html\b[^>]*>/i.exec(guarded) ?? /<!doctype[^>]*>/i.exec(guarded);
+  const at = anchor ? anchor.index + anchor[0].length : 0;
+  return guarded.slice(0, at) + loopGuardScript(limitMs, true) + guarded.slice(at);
 }
 
 function javascriptDoc(code: string, limitMs: number): string {
   return `${CONSOLE_HEAD}
-${loopGuardScript(limitMs)}
+${loopGuardScript(limitMs, false)}
 <script>
 for (const level of ['log', 'info', 'warn', 'error']) {
   console[level] = (...args) => out(args.map(show).join(' '), level === 'error' || level === 'warn' ? 'err' : '');
@@ -143,8 +159,10 @@ document.body.appendChild(userScript);
 }
 
 /**
- * Python loop protection: a trace function checks the clock on every line and
- * stops the program after the limit; input() restarts the clock.
+ * Python loop protection: a trace function checks the clock on every line of
+ * the program itself (Pyodide runs it as "<exec>"; library code isn't traced)
+ * and stops it after the limit. The clock pauses while input() waits for the
+ * user and while an import loads (a big library can take seconds on a slow PC).
  */
 export const pythonGuard = (limitMs: number) => `
 import sys, time, builtins
@@ -152,6 +170,8 @@ class ProgramStopped(BaseException):
     pass
 _b_started = [time.monotonic()]
 def _b_trace(frame, event, arg):
+    if event == 'call' and frame.f_code.co_filename != '<exec>':
+        return None
     if time.monotonic() - _b_started[0] > ${limitMs / 1000}:
         raise ProgramStopped(${JSON.stringify(LOOP_STOPPED)})
     return _b_trace
@@ -163,6 +183,18 @@ def _b_guarded_input(*args):
     finally:
         _b_started[0] = time.monotonic()
 builtins.input = _b_guarded_input
+_b_import = builtins.__import__
+_b_importing = [0]
+def _b_guarded_import(*args, **kwargs):
+    _b_importing[0] += 1
+    _b_started[0] = float('inf')  # pause the clock while a library loads
+    try:
+        return _b_import(*args, **kwargs)
+    finally:
+        _b_importing[0] -= 1
+        if _b_importing[0] == 0:
+            _b_started[0] = time.monotonic()
+builtins.__import__ = _b_guarded_import
 sys.settrace(_b_trace)
 `;
 
