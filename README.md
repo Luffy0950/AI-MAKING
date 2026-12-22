@@ -29,7 +29,6 @@ It's free to run: it uses Google's Gemini free tier.
    |---|---|---|
    | GitHub Models | <https://github.com/settings/personal-access-tokens> → fine-grained token with **Models: read** | `GITHUB_MODELS_TOKEN=` |
    | Groq | <https://console.groq.com> → API Keys | `GROQ_API_KEY=` |
-   | Cerebras | <https://cloud.cerebras.ai> → API Keys | `CEREBRAS_API_KEY=` |
    | OpenRouter | <https://openrouter.ai> → Keys (set a $1 credit limit) | `OPENROUTER_API_KEY=` |
    | Cloudflare Workers AI | <https://dash.cloudflare.com> → AI → Workers AI → use REST API | `CLOUDFLARE_API_TOKEN=` and `CLOUDFLARE_ACCOUNT_ID=` |
 

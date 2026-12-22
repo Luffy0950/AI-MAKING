@@ -14,5 +14,5 @@ it('needs both Cloudflare values', () => {
 
 it('has no backups without keys', () => {
   expect(buildBackups({})).toEqual([]);
-  expect(BACKUP_PROVIDERS.map((p) => p.label)).toEqual(['GitHub Models', 'Groq', 'Cerebras', 'OpenRouter', 'Cloudflare']);
+  expect(BACKUP_PROVIDERS.map((p) => p.label)).toEqual(['GitHub Models', 'Groq', 'OpenRouter', 'Cloudflare']);
 });

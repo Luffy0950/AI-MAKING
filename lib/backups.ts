@@ -19,7 +19,6 @@ type Provider = {
 export const BACKUP_PROVIDERS: Provider[] = [
   { label: 'GitHub Models', keys: ['GITHUB_MODELS_TOKEN'], baseURL: () => 'https://models.github.ai/inference', model: 'openai/gpt-4.1-mini' },
   { label: 'Groq', keys: ['GROQ_API_KEY'], baseURL: () => 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b' },
-  { label: 'Cerebras', keys: ['CEREBRAS_API_KEY'], baseURL: () => 'https://api.cerebras.ai/v1', model: 'gpt-oss-120b' },
   // "openrouter/free" picks any available $0 model, so one busy free model doesn't block it.
   { label: 'OpenRouter', keys: ['OPENROUTER_API_KEY'], baseURL: () => 'https://openrouter.ai/api/v1', model: 'openrouter/free' },
   {
