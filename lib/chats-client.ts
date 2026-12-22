@@ -1,5 +1,5 @@
 import type { UIMessage } from 'ai';
-import type { User } from '@/lib/db/users';
+import type { Role, User } from '@/lib/db/users';
 import type { ChatSummary } from '@/lib/db/chats';
 import type { StoredChat } from '@/lib/chat-store';
 
@@ -76,4 +76,26 @@ export async function signOut(): Promise<void> {
 export async function changePassword(current: string, next: string): Promise<void> {
   const res = await call('/api/auth/password', { method: 'POST', body: JSON.stringify({ current, next }) }, { guard: false });
   await failIfBad(res);
+}
+
+export async function fetchUsers(): Promise<User[]> {
+  const res = await call('/api/admin/users');
+  await failIfBad(res);
+  return ((await res.json()) as { users: User[] }).users;
+}
+
+export async function addUser(input: { username: string; displayName: string; role: Role }): Promise<{ user: User; password: string }> {
+  const res = await call('/api/admin/users', { method: 'POST', body: JSON.stringify(input) });
+  await failIfBad(res);
+  return (await res.json()) as { user: User; password: string };
+}
+
+export async function updateUser(
+  id: string,
+  action: 'reset' | 'disable' | 'enable' | 'role',
+  role?: Role,
+): Promise<{ user: User; password?: string }> {
+  const res = await call(`/api/admin/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ action, role }) });
+  await failIfBad(res);
+  return (await res.json()) as { user: User; password?: string };
 }

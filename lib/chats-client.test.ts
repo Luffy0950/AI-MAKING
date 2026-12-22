@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MustChangePasswordError,
   SignedOutError,
+  addUser,
+  fetchUsers,
+  updateUser,
   fetchChat,
   fetchChats,
   putChat,
@@ -38,6 +41,23 @@ describe('chats-client', () => {
   it('throws the server message on a wrong sign-in', async () => {
     reply(401, { error: 'Wrong username or password.' });
     await expect(signIn('a', 'b')).rejects.toThrow('Wrong username or password.');
+  });
+
+  it('addUser returns the user and starting password from a 201', async () => {
+    reply(201, { user: { id: 'u1', username: 'ana' }, password: 'abc-123' });
+    const out = await addUser({ username: 'ana', displayName: 'Ana', role: 'user' });
+    expect(out.password).toBe('abc-123');
+    expect(out.user.id).toBe('u1');
+  });
+
+  it('updateUser throws the server message on a 400', async () => {
+    reply(400, { error: 'You can’t do that to your own account.' });
+    await expect(updateUser('u1', 'disable')).rejects.toThrow('You can’t do that to your own account.');
+  });
+
+  it('fetchUsers throws Admins only. on a 403', async () => {
+    reply(403, { error: 'Admins only.' });
+    await expect(fetchUsers()).rejects.toThrow('Admins only.');
   });
 
   it('sends the session cookie', async () => {
