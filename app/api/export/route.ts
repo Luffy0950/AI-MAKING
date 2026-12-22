@@ -21,7 +21,7 @@ const TYPES = {
 const RENDER = { docx: renderDocx, pdf: renderPdf, xlsx: renderXlsx } as const;
 
 export async function POST(req: Request) {
-  const auth = requireUser(req);
+  const auth = await requireUser(req);
   if (auth instanceof Response) return auth;
   let body: unknown;
   try {

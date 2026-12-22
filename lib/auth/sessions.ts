@@ -1,5 +1,5 @@
-import type { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes } from 'node:crypto';
+import type { Db } from '@/lib/db/client';
 import { getUser, type User } from '@/lib/db/users';
 
 export const SESSION_COOKIE = 'b-ai-session';
@@ -9,30 +9,27 @@ function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export function createSession(db: DatabaseSync, userId: string, now = Date.now()): string {
+export async function createSession(db: Db, userId: string, now = Date.now()): Promise<string> {
   const token = randomBytes(32).toString('base64url');
-  db.prepare('INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
-    .run(hashToken(token), userId, now, now + SESSION_MS);
+  await db.run('INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)', hashToken(token), userId, now, now + SESSION_MS);
   return token;
 }
 
-export function getSessionUser(db: DatabaseSync, token: string | undefined, now = Date.now()): User | null {
+export async function getSessionUser(db: Db, token: string | undefined, now = Date.now()): Promise<User | null> {
   if (!token) return null;
   const id = hashToken(token);
-  const row = db.prepare('SELECT user_id, expires_at FROM sessions WHERE id = ?').get(id) as
-    | { user_id: string; expires_at: number }
-    | undefined;
+  const row = await db.get<{ user_id: string; expires_at: number }>('SELECT user_id, expires_at FROM sessions WHERE id = ?', id);
   if (!row) return null;
-  if (row.expires_at <= now) {
-    db.prepare('DELETE FROM sessions WHERE id = ?').run(id);
+  if (Number(row.expires_at) <= now) {
+    await db.run('DELETE FROM sessions WHERE id = ?', id);
     return null;
   }
-  const user = getUser(db, row.user_id);
+  const user = await getUser(db, row.user_id);
   return user && !user.disabled ? user : null;
 }
 
-export function deleteSession(db: DatabaseSync, token: string): void {
-  db.prepare('DELETE FROM sessions WHERE id = ?').run(hashToken(token));
+export async function deleteSession(db: Db, token: string): Promise<void> {
+  await db.run('DELETE FROM sessions WHERE id = ?', hashToken(token));
 }
 
 export function readSessionToken(cookieHeader: string | null): string | undefined {

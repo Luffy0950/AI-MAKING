@@ -6,7 +6,7 @@ import { getUser, setDisabled, setPassword, setRole } from '@/lib/db/users';
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, { params }: Ctx) {
-  const auth = requireAdmin(req);
+  const auth = await requireAdmin(req);
   if (auth instanceof Response) return auth;
   const { id } = await params;
   let body: unknown;
@@ -25,14 +25,14 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (id === auth.id && (action === 'disable' || action === 'role' || action === 'reset')) {
     return Response.json({ error: 'You can’t do that to your own account.' }, { status: 400 });
   }
-  const db = getDb();
-  if (!getUser(db, id)) return Response.json({ error: 'Account not found.' }, { status: 404 });
+  const db = await getDb();
+  if (!(await getUser(db, id))) return Response.json({ error: 'Account not found.' }, { status: 404 });
   if (action === 'reset') {
     const password = generatePassword();
-    setPassword(db, id, password, true);
-    return Response.json({ user: getUser(db, id), password });
+    await setPassword(db, id, password, true);
+    return Response.json({ user: await getUser(db, id), password });
   }
-  if (action === 'role') setRole(db, id, role as 'admin' | 'user');
-  else setDisabled(db, id, action === 'disable');
-  return Response.json({ user: getUser(db, id) });
+  if (action === 'role') await setRole(db, id, role as 'admin' | 'user');
+  else await setDisabled(db, id, action === 'disable');
+  return Response.json({ user: await getUser(db, id) });
 }

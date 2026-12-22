@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { Db } from '@/lib/db/client';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openDb, setDbForTests } from '@/lib/db/connection';
 import { createUser } from '@/lib/db/users';
@@ -7,21 +8,21 @@ import { createSession, SESSION_COOKIE } from '@/lib/auth/sessions';
 import { GET as list } from './route';
 import { GET as get, PUT as put, DELETE as del } from './[id]/route';
 
-let db: ReturnType<typeof openDb>;
+let db: Db;
 let ann: string;
 let ann2: string;
 let bob: string;
-beforeEach(() => {
-  db = openDb(':memory:');
+beforeEach(async () => {
+  db = await openDb(':memory:');
   setDbForTests(db);
-  const mk = (u: string) => {
-    const user = createUser(db, { username: u, displayName: u, password: 'password1', role: 'user', mustChangePassword: false });
-    return { id: user.id, cookie: `${SESSION_COOKIE}=${createSession(db, user.id)}` };
+  const mk = async (u: string) => {
+    const user = await createUser(db, { username: u, displayName: u, password: 'password1', role: 'user', mustChangePassword: false });
+    return { id: user.id, cookie: `${SESSION_COOKIE}=${await createSession(db, user.id)}` };
   };
-  const A = mk('ann');
+  const A = await mk('ann');
   ann = A.cookie;
   ann2 = A.id;
-  bob = mk('bob').cookie;
+  bob = (await mk('bob')).cookie;
 });
 
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
@@ -41,16 +42,16 @@ describe('chats routes', () => {
     const bad = await put(req('PUT', ann, '{bad'), ctx('c1'));
     expect(bad.status).toBe(400);
     expect(await bad.json()).toEqual({ error: 'Invalid chat.' });
-    expect(listChats(db, ann2)).toEqual([]);
+    expect(await listChats(db, ann2)).toEqual([]);
     expect((await put(req('PUT', ann, JSON.stringify({ messages: 'x' })), ctx('c1'))).status).toBe(400);
-    expect(listChats(db, ann2)).toEqual([]);
+    expect(await listChats(db, ann2)).toEqual([]);
     const wrong = { messages: [{ id: 'm', role: 'robot', parts: [] }] };
     expect((await put(req('PUT', ann, JSON.stringify(wrong)), ctx('c1'))).status).toBe(400);
-    const big = ' '.repeat(5 * 1024 * 1024 + 1);
+    const big = ' '.repeat(4 * 1024 * 1024 + 1);
     const res = await put(req('PUT', ann, big), ctx('c1'));
     expect(res.status).toBe(413);
-    expect(await res.json()).toEqual({ error: 'This chat is too big to save (over 5 MB).' });
-    expect(listChats(db, ann2)).toEqual([]);
+    expect(await res.json()).toEqual({ error: 'This chat is too big to save (over 4 MB). Start a new chat.' });
+    expect(await listChats(db, ann2)).toEqual([]);
   });
 
   it('saves, lists, loads and deletes', async () => {
@@ -73,6 +74,6 @@ describe('chats routes', () => {
     expect(await res.json()).toEqual({ error: 'Chat not found.' });
     expect((await put(req('PUT', bob, JSON.stringify(msgs)), ctx('c1'))).status).toBe(404);
     expect((await del(req('DELETE', bob), ctx('c1'))).status).toBe(404);
-    expect(listChats(db, ann2)).toHaveLength(1);
+    expect(await listChats(db, ann2)).toHaveLength(1);
   });
 });

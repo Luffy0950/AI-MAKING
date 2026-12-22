@@ -3,6 +3,6 @@ import { clearedSessionCookie, deleteSession, readSessionToken } from '@/lib/aut
 
 export async function POST(req: Request) {
   const token = readSessionToken(req.headers.get('cookie'));
-  if (token) deleteSession(getDb(), token);
+  if (token) await deleteSession(await getDb(), token);
   return Response.json({ ok: true }, { headers: { 'Set-Cookie': clearedSessionCookie() } });
 }

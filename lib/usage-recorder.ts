@@ -1,7 +1,7 @@
 import type { UsageEntry } from '@/lib/db/usage';
 
 /** Collects what happened during one chat request and writes it to the usage log once. */
-export function usageRecorder(opts: { userId: string; write: (e: UsageEntry) => void; clock?: () => number }) {
+export function usageRecorder(opts: { userId: string; write: (e: UsageEntry) => void | Promise<void>; clock?: () => number }) {
   const clock = opts.clock ?? Date.now;
   const started = clock();
   let provider = 'Gemini';
@@ -9,10 +9,11 @@ export function usageRecorder(opts: { userId: string; write: (e: UsageEntry) => 
   const save = (e: Omit<UsageEntry, 'userId' | 'provider' | 'ms'>) => {
     if (written) return;
     written = true;
+    const report = (err: unknown) => console.error('[usage]', err); // A failed write must not break the chat.
     try {
-      opts.write({ userId: opts.userId, provider, ms: clock() - started, ...e });
+      Promise.resolve(opts.write({ userId: opts.userId, provider, ms: clock() - started, ...e })).catch(report);
     } catch (err) {
-      console.error('[usage]', err); // A full disk must not break the chat.
+      report(err);
     }
   };
   return {

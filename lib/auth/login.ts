@@ -1,4 +1,4 @@
-import type { DatabaseSync } from 'node:sqlite';
+import type { Db } from '@/lib/db/client';
 import { normalizeUsername, hashPassword, verifyPassword } from '@/lib/auth/password';
 import { findUserForLogin, type User } from '@/lib/db/users';
 import { createSession } from './sessions';
@@ -33,17 +33,17 @@ let dummyHash: string | undefined;
 
 export type LoginResult = { ok: true; token: string; user: User } | { ok: false; error: string };
 
-export function login(
-  db: DatabaseSync,
+export async function login(
+  db: Db,
   limiter: LoginLimiter,
   username: string,
   password: string,
   now = Date.now(),
-): LoginResult {
+): Promise<LoginResult> {
   if (limiter.isBlocked(username, now)) {
     return { ok: false, error: 'Too many wrong tries. Wait 15 minutes and try again.' };
   }
-  const found = findUserForLogin(db, username);
+  const found = await findUserForLogin(db, username);
   if (!found) {
     dummyHash ??= hashPassword('dummy-password-for-timing');
     verifyPassword(password, dummyHash);
@@ -60,5 +60,5 @@ export function login(
     id: found.id, username: found.username, displayName: found.displayName, role: found.role,
     mustChangePassword: found.mustChangePassword, disabled: found.disabled, createdAt: found.createdAt,
   };
-  return { ok: true, token: createSession(db, user.id, now), user };
+  return { ok: true, token: await createSession(db, user.id, now), user };
 }

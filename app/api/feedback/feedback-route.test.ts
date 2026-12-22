@@ -10,17 +10,17 @@ import { GET as usage } from '../admin/usage/route';
 const CHAT = '11111111-1111-4111-8111-111111111111';
 let ann: string;
 let bob: string;
-beforeEach(() => {
-  const db = openDb(':memory:');
+beforeEach(async () => {
+  const db = await openDb(':memory:');
   setDbForTests(db);
-  const mk = (u: string, role: 'admin' | 'user') => {
-    const user = createUser(db, { username: u, displayName: u, password: 'password1', role, mustChangePassword: false });
-    return { id: user.id, cookie: `${SESSION_COOKIE}=${createSession(db, user.id)}` };
+  const mk = async (u: string, role: 'admin' | 'user') => {
+    const user = await createUser(db, { username: u, displayName: u, password: 'password1', role, mustChangePassword: false });
+    return { id: user.id, cookie: `${SESSION_COOKIE}=${await createSession(db, user.id)}` };
   };
-  const a = mk('ann', 'admin');
+  const a = await mk('ann', 'admin');
   ann = a.cookie;
-  bob = mk('bob', 'user').cookie;
-  saveChat(db, a.id, { id: CHAT, messages: [{ id: 'a1', role: 'assistant', parts: [{ type: 'text', text: 'hi' }] }] });
+  bob = (await mk('bob', 'user')).cookie;
+  await saveChat(db, a.id, { id: CHAT, messages: [{ id: 'a1', role: 'assistant', parts: [{ type: 'text', text: 'hi' }] }] });
 });
 
 const post = (cookie: string, body: unknown) =>
