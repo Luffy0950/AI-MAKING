@@ -1,4 +1,4 @@
-import { it, expect } from 'vitest';
+import { it, expect, vi } from 'vitest';
 import { buildTools } from './tools';
 import type { ParsedFile } from './report/math';
 
@@ -58,4 +58,24 @@ it('create_app accepts a valid app and reports problems for empty code', async (
   const out = await run(t.create_app, { ...app, code: '' });
   expect(out.ok).toBe(false);
   expect(out.problems.length).toBeGreaterThan(0);
+});
+
+it('web_search numbers results across searches in one answer, official pages first', async () => {
+  const fetchImpl = vi.fn(async () =>
+    new Response(
+      JSON.stringify({
+        results: [
+          { title: 'SO', url: 'https://stackoverflow.com/q/1', content: 'a' },
+          { title: 'Docs', url: 'https://laravel.com/docs/routing', content: 'b' },
+        ],
+      }),
+      { status: 200 },
+    ),
+  );
+  const t = buildTools({ files: [], tavilyKey: 'k', googleSearch: false, fetchImpl, today: '2026-12-22' });
+  const out = await run(t.web_search, { query: 'laravel routes' });
+  expect(out.results.map((r: { n: number; kind: string }) => [r.n, r.kind])).toEqual([[1, 'official'], [2, 'community']]);
+  expect(out.results[0].checked).toBe('2026-12-22');
+  const again = await run(t.web_search, { query: 'laravel routes again' });
+  expect(again.results.map((r: { n: number }) => r.n)).toEqual([1, 2]);
 });

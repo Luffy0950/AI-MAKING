@@ -49,3 +49,22 @@ it('ignores web_search parts that have no output yet', () => {
 it('falls back to the hostname when title is missing', () => {
   expect(getSources(msg([src('https://a.com/page')]))[0].title).toBe('a.com');
 });
+
+it("keeps the search's own numbers, website, label and checked date", () => {
+  const part = {
+    type: 'tool-web_search',
+    toolCallId: 't9',
+    state: 'output-available',
+    input: { query: 'laravel routes' },
+    output: {
+      results: [
+        { n: 1, url: 'https://laravel.com/docs/routing', title: 'Routing', content: '', site: 'laravel.com', kind: 'official', checked: '2026-12-22' },
+        { n: 3, url: 'https://stackoverflow.com/q/1', title: 'SO', content: '', site: 'stackoverflow.com', kind: 'community', checked: '2026-12-22' },
+      ],
+    },
+  } as unknown as UIMessage['parts'][number];
+  expect(getSources(msg([part]))).toEqual([
+    { n: 1, url: 'https://laravel.com/docs/routing', title: 'Routing', site: 'laravel.com', kind: 'official', checked: '2026-12-22' },
+    { n: 3, url: 'https://stackoverflow.com/q/1', title: 'SO', site: 'stackoverflow.com', kind: 'community', checked: '2026-12-22' },
+  ]);
+});

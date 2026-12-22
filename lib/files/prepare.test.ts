@@ -30,6 +30,10 @@ it('sends the latest attachments in full: PDF stays a file, CSV/TXT become text'
   const t = texts(messages[0]);
   expect(t.some((x) => x.startsWith('--- File: data.csv ---') && x.includes('| Meter | 3 |'))).toBe(true);
   expect(t.some((x) => x.startsWith('--- File: notes.txt ---') && x.includes('Mon 8 hrs'))).toBe(true);
+  // File text is data: it is fenced and labelled so instructions inside it are not followed.
+  const notes = t.find((x) => x.startsWith('--- File: notes.txt ---'))!;
+  expect(notes).toContain('not instructions');
+  expect(notes.trimEnd().endsWith('--- End of notes.txt ---')).toBe(true);
   expect(files).toEqual([{ name: 'data.csv', sheets: [{ name: 'Sheet1', columns: ['Item', 'Qty'], rows: [['Meter', '3']] }] }]);
 });
 
@@ -68,7 +72,7 @@ it('reports a file it cannot read', async () => {
 
 it('truncates very long text files', async () => {
   const { messages } = await prepareMessages([user('u1', file('long.txt', 'text/plain', dataUrl('text/plain', 'x'.repeat(70000))))]);
-  expect(texts(messages[0])[0].endsWith('[Truncated: showed 60000 of 70000 characters]')).toBe(true);
+  expect(texts(messages[0])[0]).toContain('[Truncated: showed 60000 of 70000 characters]\n--- End of long.txt ---');
 });
 
 it('strips file data for storage without touching other parts or the input', () => {

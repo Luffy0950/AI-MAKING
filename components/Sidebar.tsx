@@ -57,7 +57,7 @@ export function Sidebar({ chats, user, activeId, onSelect, onNew, onDelete, onSi
                 <button
                   type="button"
                   onClick={() => onSelect(c.id)}
-                  className={`flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl py-2 pr-1 pl-3 text-left text-[15px] ${ring}`}
+                  className={`flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl py-2 pr-3 pl-3 text-left text-[15px] group-focus-within:pr-11 group-hover:pr-11 [@media(hover:none)]:pr-11 ${ring}`}
                   title={c.title}
                   aria-current={active ? 'page' : undefined}
                 >
@@ -69,7 +69,7 @@ export function Sidebar({ chats, user, activeId, onSelect, onNew, onDelete, onSi
                   onClick={() => onDelete(c.id)}
                   aria-label={`Delete chat ${c.title}`}
                   title="Delete chat"
-                  className={`mr-1 grid size-9 shrink-0 place-items-center rounded-lg text-slate-500 opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 ${press} ${ring}`}
+                  className={`absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-slate-500 opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 ${press} ${ring}`}
                 >
                   <TrashIcon size={16} />
                 </button>

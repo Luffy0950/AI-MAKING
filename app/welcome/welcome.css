@@ -153,6 +153,16 @@
   transition-duration: 60ms;
 }
 
+/* AI notice under the Log in button. */
+.hero .ai-note {
+  margin-top: calc(4 * var(--u));
+  max-width: calc(380 * var(--u));
+  font-size: max(13px, 15 * var(--u));
+  font-stretch: 100%;
+  line-height: 1.4;
+  color: #3d464f;
+}
+
 /* Artwork */
 .hero .collage {
   position: absolute;

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { UsagePanel } from './UsagePanel';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   MustChangePasswordError,
@@ -259,6 +260,7 @@ export default function AdminPage() {
           })}
         </tbody>
       </table>
+      <UsagePanel />
     </main>
   );
 }
