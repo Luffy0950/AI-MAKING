@@ -150,6 +150,7 @@ export function Chat({ id, initialMessages, onSave }: Props) {
               showSuggestions={i === lastAssistantIndex && !busy}
               onSuggestion={send}
               versions={versions}
+              live={busy && i === lastAssistantIndex}
             />
           ))}
           {status === 'submitted' && <p className="text-sm text-zinc-500">Thinking…</p>}

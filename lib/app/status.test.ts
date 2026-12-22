@@ -1,0 +1,22 @@
+import { it, expect } from 'vitest';
+import { appPartStatus } from './status';
+
+it('shows building only while the answer is still coming', () => {
+  expect(appPartStatus({ state: 'input-streaming' }, true)).toBe('building');
+  expect(appPartStatus({ state: 'input-available' }, true)).toBe('building');
+});
+
+it('treats a call left unfinished after the answer ended as too big', () => {
+  expect(appPartStatus({ state: 'input-streaming' }, false)).toBe('too-big');
+  expect(appPartStatus({ state: 'input-available' }, false)).toBe('too-big');
+});
+
+it('treats a failed call as too big', () => {
+  expect(appPartStatus({ state: 'output-error' }, true)).toBe('too-big');
+  expect(appPartStatus({ state: 'output-error' }, false)).toBe('too-big');
+});
+
+it('hides a call whose check failed (the AI fixes it) and shows a finished one', () => {
+  expect(appPartStatus({ state: 'output-available', output: { ok: false } }, false)).toBe('hidden');
+  expect(appPartStatus({ state: 'output-available', output: { ok: true } }, false)).toBe('done');
+});
