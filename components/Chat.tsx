@@ -118,7 +118,7 @@ export function Chat({ id, initialMessages, onSave }: Props) {
 
   return (
     <section
-      className={`relative flex min-w-0 flex-1 flex-col ${dragging ? 'ring-2 ring-inset ring-blue-500' : ''}`}
+      className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${dragging ? 'ring-2 ring-inset ring-blue-500' : ''}`}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes('Files')) return;
         e.preventDefault();

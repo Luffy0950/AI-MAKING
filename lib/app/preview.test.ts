@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest';
 // @ts-expect-error jsdom ships no type declarations, and the plan adds no new dependencies.
 import { JSDOM } from 'jsdom';
-import { buildPreviewDoc, PREVIEW_SANDBOX, PYODIDE_VERSION } from './preview';
+import { buildPreviewDoc, PREVIEW_SANDBOX, PYODIDE_VERSION, startsAutomatically } from './preview';
 
 it('returns a full HTML page unchanged and wraps a fragment with UTF-8', () => {
   const page = '<!DOCTYPE html><html><body>Hi</body></html>';
@@ -44,4 +44,10 @@ it('JavaScript page shows errors instead of a blank page', () => {
 
 it('JavaScript page runs code containing </script> as code', () => {
   expect(runJs('console.log("a</script>b")').body.textContent).toContain('a</script>b');
+});
+
+it('starts HTML apps right away but waits for Run on console programs', () => {
+  expect(startsAutomatically('html')).toBe(true);
+  expect(startsAutomatically('javascript')).toBe(false);
+  expect(startsAutomatically('python')).toBe(false);
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { buildPreviewDoc, PREVIEW_SANDBOX } from '@/lib/app/preview';
+import { buildPreviewDoc, PREVIEW_SANDBOX, startsAutomatically } from '@/lib/app/preview';
 import type { PreviewLanguage } from '@/lib/app/schema';
 
 const buttonClass =
@@ -14,7 +14,8 @@ const buttonClass =
  */
 export function AppPreview({ language, code }: { language: PreviewLanguage; code: string }) {
   const [run, setRun] = useState(0);
-  const [stopped, setStopped] = useState(false);
+  // 'idle': console programs wait for Run; 'stopped': the user pressed Stop.
+  const [state, setState] = useState<'running' | 'idle' | 'stopped'>(startsAutomatically(language) ? 'running' : 'idle');
   const doc = useMemo(() => buildPreviewDoc(language, code), [language, code]);
 
   return (
@@ -24,18 +25,20 @@ export function AppPreview({ language, code }: { language: PreviewLanguage; code
           type="button"
           className={buttonClass}
           onClick={() => {
-            setStopped(false);
+            setState('running');
             setRun((r) => r + 1);
           }}
         >
-          Run again
+          {state === 'idle' ? 'Run' : 'Run again'}
         </button>
-        <button type="button" className={buttonClass} onClick={() => setStopped(true)} disabled={stopped}>
+        <button type="button" className={buttonClass} onClick={() => setState('stopped')} disabled={state !== 'running'}>
           Stop
         </button>
       </div>
-      {stopped ? (
-        <p className="flex h-[360px] items-center justify-center text-sm text-zinc-500">Stopped.</p>
+      {state !== 'running' ? (
+        <p className="flex h-[360px] items-center justify-center text-sm text-zinc-500">
+          {state === 'idle' ? 'Press Run to start the program.' : 'Stopped.'}
+        </p>
       ) : (
         <iframe
           key={run}

@@ -111,3 +111,11 @@ export function buildPreviewDoc(language: PreviewLanguage, code: string): string
   if (/<html|<body/i.test(code)) return code;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${code}</body></html>`;
 }
+
+/**
+ * HTML apps show right away. Console programs (JavaScript, Python) wait for a
+ * Run click, so reopening a chat doesn't pop up every program's input() dialogs.
+ */
+export function startsAutomatically(language: PreviewLanguage): boolean {
+  return language === 'html';
+}
