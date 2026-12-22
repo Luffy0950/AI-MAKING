@@ -10,6 +10,9 @@ import { CodeBlock } from './CodeBlock';
 import { Sources } from './Sources';
 import { SuggestionChips } from './SuggestionChips';
 import { ReportCard } from './ReportCard';
+import { AppCard } from './AppCard';
+import { appPartStatuses } from '@/lib/app/status';
+import type { AppInput } from '@/lib/app/schema';
 import { fileIcon } from './AttachmentBar';
 import type { ReportOutline } from '@/lib/report/outline';
 
@@ -18,13 +21,18 @@ type Props = {
   /** Show suggestion chips (only for the latest finished answer). */
   showSuggestions: boolean;
   onSuggestion: (text: string) => void;
-  /** Version number of each create_report call in the chat, by toolCallId. */
+  /** Version number of each create_report and create_app call in the chat, by toolCallId. */
   versions: Map<string, number>;
+  /** True while this message's answer is still streaming. */
+  live: boolean;
 };
 
 type ReportPart = { type: 'tool-create_report'; toolCallId: string; state: string; input?: ReportOutline; output?: { ok?: boolean } };
+type AppPart = { type: 'tool-create_app'; toolCallId: string; state: string; input?: AppInput; output?: { ok?: boolean } };
 
-export function Message({ message, showSuggestions, onSuggestion, versions }: Props) {
+const TOO_BIG = 'This app was too big to finish. Ask for a smaller or simpler version.';
+
+export function Message({ message, showSuggestions, onSuggestion, versions, live }: Props) {
   const text = message.parts.map((p) => (p.type === 'text' ? p.text : '')).join('');
 
   if (message.role === 'user') {
@@ -71,6 +79,9 @@ export function Message({ message, showSuggestions, onSuggestion, versions }: Pr
   const reports = message.parts.filter((p): p is typeof p & ReportPart => p.type === 'tool-create_report') as ReportPart[];
   const writing = reports.some((r) => r.state === 'input-streaming' || r.state === 'input-available');
   const done = reports.filter((r) => r.state === 'output-available' && r.output?.ok && r.input);
+  const appParts = message.parts.filter((p) => p.type === 'tool-create_app') as unknown as AppPart[];
+  const appStatuses = appPartStatuses(appParts, live);
+  const apps = appParts.map((part, i) => ({ part, status: appStatuses[i] }));
   return (
     <div className="prose prose-zinc max-w-none dark:prose-invert">
       {searching.map((q, i) => (
@@ -96,6 +107,19 @@ export function Message({ message, showSuggestions, onSuggestion, versions }: Pr
         <ReportCard key={r.toolCallId} outline={r.input!} version={versions.get(r.toolCallId) ?? 1} />
       ))}
       {writing && <p className="not-prose text-sm text-zinc-500">Writing report…</p>}
+      {apps.map(({ part, status }) =>
+        status === 'done' && part.input ? (
+          <AppCard key={part.toolCallId} app={part.input} version={versions.get(part.toolCallId) ?? 1} />
+        ) : status === 'building' ? (
+          <p key={part.toolCallId} className="not-prose text-sm text-zinc-500">
+            Building your app…
+          </p>
+        ) : status === 'too-big' ? (
+          <p key={part.toolCallId} className="not-prose text-sm text-amber-700 dark:text-amber-400">
+            {TOO_BIG}
+          </p>
+        ) : null,
+      )}
       {backup && (
         <p className="not-prose mt-2 text-xs text-zinc-500">
           Answered by the backup AI ({backup}) because Gemini&apos;s free limit was reached.

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { copyText } from '@/lib/copy';
 
 /** Renders a fenced code block with a language label and a Copy button. */
 export function CodeBlock({ children }: { children?: ReactNode }) {
@@ -11,7 +12,7 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
   const language = /language-([\w-]+)/.exec(codeClass)?.[1] ?? 'code';
 
   async function copy() {
-    await navigator.clipboard.writeText(preRef.current?.innerText ?? '');
+    await copyText(preRef.current?.innerText ?? '');
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }

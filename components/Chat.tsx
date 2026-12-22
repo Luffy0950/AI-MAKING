@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEven
 import { Message } from './Message';
 import { AttachmentBar } from './AttachmentBar';
 import { ACCEPT, checkFiles } from '@/lib/files/accept';
-import { reportVersions } from '@/lib/report/versions';
+import { appVersions, reportVersions } from '@/lib/report/versions';
 
 const PRIVACY_NOTE = "Free tier: don't paste confidential or sensitive data.";
 function goTo(path: string) {
@@ -69,7 +69,7 @@ export function Chat({ id, initialMessages, onSave }: Props) {
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const versions = useMemo(() => reportVersions(messages), [messages]);
+  const versions = useMemo(() => new Map([...reportVersions(messages), ...appVersions(messages)]), [messages]);
   const busy = status === 'submitted' || status === 'streaming';
 
   useEffect(() => {
@@ -118,7 +118,7 @@ export function Chat({ id, initialMessages, onSave }: Props) {
 
   return (
     <section
-      className={`relative flex min-w-0 flex-1 flex-col ${dragging ? 'ring-2 ring-inset ring-blue-500' : ''}`}
+      className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${dragging ? 'ring-2 ring-inset ring-blue-500' : ''}`}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes('Files')) return;
         e.preventDefault();
@@ -150,6 +150,7 @@ export function Chat({ id, initialMessages, onSave }: Props) {
               showSuggestions={i === lastAssistantIndex && !busy}
               onSuggestion={send}
               versions={versions}
+              live={busy && i === lastAssistantIndex}
             />
           ))}
           {status === 'submitted' && <p className="text-sm text-zinc-500">Thinking…</p>}

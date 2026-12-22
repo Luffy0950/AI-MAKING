@@ -1,6 +1,6 @@
 import type { UIMessage } from 'ai';
 
-type ReportPart = {
+type VersionedPart = {
   type: string;
   toolCallId: string;
   state?: string;
@@ -8,30 +8,49 @@ type ReportPart = {
   output?: { ok?: boolean };
 };
 
+export type ChainPartType = 'tool-create_report' | 'tool-create_app';
+
 /**
- * Version number of every finished report in the chat, keyed by toolCallId.
- * Versions count per report: a part joins an earlier report when its title or
- * `revises` matches any title already in that report's chain.
+ * Chain number and version of every finished report or app in the chat, keyed
+ * by toolCallId. A part joins an earlier chain when its title or `revises`
+ * matches any title already in that chain; chains are numbered in order of
+ * first appearance. Parts still streaming or whose check failed don't count.
  */
-export function reportVersions(messages: UIMessage[]): Map<string, number> {
+export function chainVersions(
+  messages: UIMessage[],
+  partType: ChainPartType,
+): Map<string, { chain: number; version: number }> {
   const chains: { titles: Set<string>; count: number }[] = [];
-  const versions = new Map<string, number>();
+  const versions = new Map<string, { chain: number; version: number }>();
 
   for (const message of messages) {
     for (const raw of message.parts) {
-      const part = raw as unknown as ReportPart;
-      if (part.type !== 'tool-create_report' || part.state !== 'output-available' || part.output?.ok === false) continue;
+      const part = raw as unknown as VersionedPart;
+      if (part.type !== partType || part.state !== 'output-available' || part.output?.ok === false) continue;
       const title = part.input?.title ?? '';
       const revises = part.input?.revises;
-      let chain = chains.find((c) => c.titles.has(title) || (revises !== undefined && c.titles.has(revises)));
-      if (!chain) {
-        chain = { titles: new Set(), count: 0 };
-        chains.push(chain);
+      let index = chains.findIndex((c) => c.titles.has(title) || (revises !== undefined && c.titles.has(revises)));
+      if (index === -1) {
+        chains.push({ titles: new Set(), count: 0 });
+        index = chains.length - 1;
       }
+      const chain = chains[index];
       chain.titles.add(title);
       chain.count += 1;
-      versions.set(part.toolCallId, chain.count);
+      versions.set(part.toolCallId, { chain: index, version: chain.count });
     }
   }
   return versions;
+}
+
+const versionsOnly = (m: Map<string, { version: number }>) => new Map([...m].map(([id, v]) => [id, v.version]));
+
+/** Version number of every finished report in the chat, keyed by toolCallId. */
+export function reportVersions(messages: UIMessage[]): Map<string, number> {
+  return versionsOnly(chainVersions(messages, 'tool-create_report'));
+}
+
+/** Version number of every finished app in the chat, keyed by toolCallId. */
+export function appVersions(messages: UIMessage[]): Map<string, number> {
+  return versionsOnly(chainVersions(messages, 'tool-create_app'));
 }
