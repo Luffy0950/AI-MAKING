@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "user:add": "tsx scripts/user-add.ts",
+    "backup": "tsx scripts/backup.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.147",
@@ -41,6 +43,7 @@
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

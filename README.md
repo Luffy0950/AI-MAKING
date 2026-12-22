@@ -70,6 +70,49 @@ Open <http://localhost:3000>.
 - **Web search limit:** Tavily's free plan allows 1,000 searches a month. When they run out, B-AI says so and answers without sources.
 - **Where chats are saved:** in your browser's storage. They won't appear in a different browser or on another computer.
 
+## Using B-AI at the office
+
+B-AI can run on one office PC so co-workers sign in from their own computers and keep their chats in their account. Chats are stored in a database file on that PC (`data/b-ai.db`).
+
+**1. Make the first admin.** On the office PC, in the project folder:
+
+```
+npm run user:add -- --admin yourname "Your Name"
+```
+
+It prints a starting password once. Sign in with it; B-AI asks you to choose a new one. After that, add co-workers from the Admin screen. Each gets a generated starting password to pass on.
+
+**2. Start it for the network.**
+
+```
+npm run build
+npm start -- -H 0.0.0.0 -p 3000
+```
+
+The `.env.local` keys (`GOOGLE_GENERATIVE_AI_API_KEY` and the others you set up earlier) must be on this PC; everyone shares them.
+
+**3. Let others reach it.**
+
+- Allow port 3000 in Windows Firewall for **Private** networks only (Windows Defender Firewall > Advanced settings > Inbound Rules > New Rule > Port > TCP 3000 > Allow > tick only Private).
+- Give the PC a fixed IP address (in the router, or in the PC's network settings), so the link does not change.
+- Share `http://<that-ip>:3000` with co-workers.
+- Optional: use Windows Task Scheduler to run the start command when the PC starts (trigger "At startup", action: run `npm start -- -H 0.0.0.0 -p 3000` in the project folder).
+
+**4. Back up the database.** Run:
+
+```
+npm run backup
+```
+
+It writes a safe copy to `backups/b-ai-YYYY-MM-DD.db` (a second backup the same day gets `-2`, `-3`). Copy that file off the PC (USB drive or a shared folder) regularly. If the database file is lost, chat history is lost.
+
+**Known limits**
+
+- **Plain http.** Passwords and the sign-in cookie travel unencrypted on the office network. That is fine for a trial on a trusted network; HTTPS on the network is a possible later step.
+- **Shared free AI limits.** Everyone uses the same free keys, so "Free limit reached" will happen more often. The backup AIs help.
+- **Don't paste sensitive personal data** (for example customer records). Gemini's free plan may use what people send to improve its models.
+- **The PC must stay on.** If it is off, nobody can use B-AI.
+
 ## Scripts
 
 | Command | What it does |
@@ -78,6 +121,8 @@ Open <http://localhost:3000>.
 | `npm test` | Run the unit tests |
 | `npm run lint` | Check code style |
 | `npm run build` | Production build |
+| `npm run user:add -- [--admin] <username> "<Name>"` | Create an account and print its starting password |
+| `npm run backup` | Save a copy of the database to `backups/` |
 
 ## Project layout
 
