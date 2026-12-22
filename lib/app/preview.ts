@@ -1,3 +1,4 @@
+import { parse, type Node } from 'acorn';
 import type { PreviewLanguage } from './schema';
 
 /**
@@ -11,6 +12,13 @@ export const PREVIEW_SANDBOX = 'allow-scripts allow-modals allow-forms';
 export const PYODIDE_VERSION = '314.0.8';
 
 const LOADING = 'Loading Python… (first time takes a moment)';
+
+/** How long code may run without a break (an answered prompt, or the end of the task) before it's stopped. */
+export const LOOP_LIMIT_MS = 5000;
+export const LOOP_STOPPED =
+  'Stopped: the program ran for more than 5 seconds without a break. It may be stuck in an endless loop.';
+
+export type PreviewOptions = { loopLimitMs?: number };
 const OFFLINE = 'Python preview needs internet the first time. Check your connection and press Run again.';
 
 /**
@@ -41,8 +49,87 @@ function show(v) {
 }
 </script>`;
 
-function javascriptDoc(code: string): string {
+const LOOP_TYPES = new Set(['WhileStatement', 'DoWhileStatement', 'ForStatement', 'ForInStatement', 'ForOfStatement']);
+
+/**
+ * Adds a __bLoop() check at the start of every loop body, the same loop
+ * protection CodePen and JSBin use: a sandboxed frame shares B-AI's tab, so
+ * an endless loop would otherwise freeze B-AI too. Code that can't be parsed
+ * is returned unchanged (the browser then shows its syntax error).
+ */
+export function guardLoops(code: string): string {
+  let ast: Node;
+  try {
+    ast = parse(code, { ecmaVersion: 'latest', sourceType: 'script', allowAwaitOutsideFunction: true });
+  } catch {
+    try {
+      ast = parse(code, { ecmaVersion: 'latest', sourceType: 'module' });
+    } catch {
+      return code;
+    }
+  }
+  const inserts: { at: number; text: string }[] = [];
+  const visit = (node: unknown) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) return node.forEach(visit);
+    const n = node as Node & { body?: Node & { type: string } };
+    if (typeof n.type === 'string' && LOOP_TYPES.has(n.type) && n.body) {
+      if (n.body.type === 'BlockStatement') inserts.push({ at: n.body.start + 1, text: '__bLoop();' });
+      else inserts.push({ at: n.body.start, text: '{__bLoop();' }, { at: n.body.end, text: '}' });
+    }
+    for (const [key, value] of Object.entries(n)) if (key !== 'type') visit(value);
+  };
+  visit(ast);
+  let out = code;
+  for (const { at, text } of inserts.sort((a, b) => b.at - a.at)) out = out.slice(0, at) + text + out.slice(at);
+  return out;
+}
+
+/**
+ * Defines __bLoop. The clock starts at the first check in each task (a click,
+ * a timer, the page load) and a microtask clears it when the task ends, so only
+ * code running without a break is counted. Answering prompt/alert/confirm
+ * restarts the clock: waiting for the user doesn't count.
+ */
+const loopGuardScript = (limitMs: number) => `<script>
+(() => {
+  let started = 0, armed = false;
+  window.__bLoop = () => {
+    if (!armed) { armed = true; started = Date.now(); queueMicrotask(() => { armed = false; }); return; }
+    if (Date.now() - started > ${limitMs}) throw new Error(${jsString(LOOP_STOPPED)});
+  };
+  for (const name of ['prompt', 'alert', 'confirm']) {
+    const original = window[name];
+    if (typeof original === 'function') window[name] = function (...args) {
+      try { return original.apply(window, args); } finally { started = Date.now(); }
+    };
+  }
+})();
+</script>`;
+
+const JS_TYPES = new Set(['', 'text/javascript', 'application/javascript', 'module']);
+
+/** Guards every inline script of an HTML app and adds the guard before the first script. */
+function guardHtml(html: string, limitMs: number): string {
+  let found = false;
+  const guarded = html.replace(/(<script\b([^>]*)>)([\s\S]*?)(<\/script\s*>)/gi, (all, open: string, attrs: string, body: string, close: string) => {
+    if (/\bsrc\s*=/i.test(attrs)) {
+      found = true;
+      return all;
+    }
+    const type = /\btype\s*=\s*["']?([^"'\s>]*)/i.exec(attrs)?.[1].toLowerCase() ?? '';
+    if (!JS_TYPES.has(type)) return all;
+    found = true;
+    return open + guardLoops(body) + close;
+  });
+  if (!found) return guarded;
+  const first = guarded.search(/<script\b/i);
+  return guarded.slice(0, first) + loopGuardScript(limitMs) + guarded.slice(first);
+}
+
+function javascriptDoc(code: string, limitMs: number): string {
   return `${CONSOLE_HEAD}
+${loopGuardScript(limitMs)}
 <script>
 for (const level of ['log', 'info', 'warn', 'error']) {
   console[level] = (...args) => out(args.map(show).join(' '), level === 'error' || level === 'warn' ? 'err' : '');
@@ -50,12 +137,36 @@ for (const level of ['log', 'info', 'warn', 'error']) {
 window.addEventListener('error', (e) => out('Error: ' + (e.error && e.error.message ? e.error.message : e.message), 'err'));
 window.addEventListener('unhandledrejection', (e) => out('Error: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)), 'err'));
 const userScript = document.createElement('script');
-userScript.textContent = ${jsString(code)};
+userScript.textContent = ${jsString(guardLoops(code))};
 document.body.appendChild(userScript);
 </script></body></html>`;
 }
 
-function pythonDoc(code: string): string {
+/**
+ * Python loop protection: a trace function checks the clock on every line and
+ * stops the program after the limit; input() restarts the clock.
+ */
+export const pythonGuard = (limitMs: number) => `
+import sys, time, builtins
+class ProgramStopped(BaseException):
+    pass
+_b_started = [time.monotonic()]
+def _b_trace(frame, event, arg):
+    if time.monotonic() - _b_started[0] > ${limitMs / 1000}:
+        raise ProgramStopped(${JSON.stringify(LOOP_STOPPED)})
+    return _b_trace
+_b_input = builtins.input
+def _b_guarded_input(*args):
+    _b_started[0] = float('inf')  # pause the clock while waiting for the user
+    try:
+        return _b_input(*args)
+    finally:
+        _b_started[0] = time.monotonic()
+builtins.input = _b_guarded_input
+sys.settrace(_b_trace)
+`;
+
+function pythonDoc(code: string, limitMs: number): string {
   return `${CONSOLE_HEAD}
 <script>const loadingLine = out(${jsString(LOADING)}, 'muted');</script>
 <script src="https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/pyodide.js"></script>
@@ -95,9 +206,11 @@ function pythonDoc(code: string): string {
   });
   try {
     await py.loadPackagesFromImports(code);
+    py.runPython(${jsString(pythonGuard(limitMs))});
     py.runPython(code);
   } catch (e) {
-    out(String(e && e.message ? e.message : e), 'err');
+    const message = String(e && e.message ? e.message : e);
+    out(message.includes('ProgramStopped') ? ${jsString(LOOP_STOPPED)} : message, 'err');
   }
   if (pending) out(pending);
 })();
@@ -105,11 +218,12 @@ function pythonDoc(code: string): string {
 }
 
 /** The srcdoc for a sandboxed preview of one app file. */
-export function buildPreviewDoc(language: PreviewLanguage, code: string): string {
-  if (language === 'javascript') return javascriptDoc(code);
-  if (language === 'python') return pythonDoc(code);
-  if (/<html|<body/i.test(code)) return code;
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${code}</body></html>`;
+export function buildPreviewDoc(language: PreviewLanguage, code: string, options: PreviewOptions = {}): string {
+  const limitMs = options.loopLimitMs ?? LOOP_LIMIT_MS;
+  if (language === 'javascript') return javascriptDoc(code, limitMs);
+  if (language === 'python') return pythonDoc(code, limitMs);
+  if (/<html|<body/i.test(code)) return guardHtml(code, limitMs);
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${guardHtml(code, limitMs)}</body></html>`;
 }
 
 /**

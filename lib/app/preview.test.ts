@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest';
-// @ts-expect-error jsdom ships no type declarations, and the plan adds no new dependencies.
+// @ts-expect-error jsdom ships no type declarations.
 import { JSDOM } from 'jsdom';
-import { buildPreviewDoc, PREVIEW_SANDBOX, PYODIDE_VERSION, startsAutomatically } from './preview';
+import { buildPreviewDoc, guardLoops, LOOP_STOPPED, PREVIEW_SANDBOX, PYODIDE_VERSION, startsAutomatically } from './preview';
 
 it('returns a full HTML page unchanged and wraps a fragment with UTF-8', () => {
   const page = '<!DOCTYPE html><html><body>Hi</body></html>';
@@ -33,21 +33,64 @@ it('sandbox never allows same-origin, top navigation or popups', () => {
 });
 
 const runJs = (code: string) => new JSDOM(buildPreviewDoc('javascript', code), { runScripts: 'dangerously' }).window.document;
+const output = (code: string) => runJs(code).getElementById('out')!.textContent;
 
 it('JavaScript page shows console output', () => {
-  expect(runJs('console.log("kumusta")').body.textContent).toContain('kumusta');
+  expect(output('console.log("kumusta")')).toContain('kumusta');
 });
 
 it('JavaScript page shows errors instead of a blank page', () => {
-  expect(runJs('throw new Error("mali")').body.textContent).toContain('mali');
+  expect(output('throw new Error("mali")')).toContain('mali');
 });
 
 it('JavaScript page runs code containing </script> as code', () => {
-  expect(runJs('console.log("a</script>b")').body.textContent).toContain('a</script>b');
+  expect(output('console.log("a</script>b")')).toContain('a</script>b');
 });
 
 it('starts HTML apps right away but waits for Run on console programs', () => {
   expect(startsAutomatically('html')).toBe(true);
   expect(startsAutomatically('javascript')).toBe(false);
   expect(startsAutomatically('python')).toBe(false);
+});
+
+it('adds a loop check to every kind of loop, and leaves code it cannot parse alone', () => {
+  const g = guardLoops('while (a) { x(); } for (;;) y(); do { z() } while (b); for (const k of ks) {}');
+  expect(g.match(/__bLoop\(\);/g)).toHaveLength(4);
+  expect(guardLoops('const s = "while (true) {}";')).toBe('const s = "while (true) {}";');
+  expect(guardLoops('while (')).toBe('while (');
+});
+
+const runDoc = (doc: string, beforeParse?: (w: Window) => void) =>
+  new JSDOM(doc, { runScripts: 'dangerously', beforeParse }).window.document;
+
+it('stops an endless loop in a JavaScript program with a clear message', () => {
+  const text = runDoc(buildPreviewDoc('javascript', 'console.log("start"); while (true) {}', { loopLimitMs: 100 })).getElementById('out')!.textContent;
+  expect(text).toContain('start');
+  expect(text).toContain(LOOP_STOPPED);
+});
+
+it('stops an endless loop in an HTML app script and still runs the next script', () => {
+  const page = '<html><body><p id="x"></p><script>while (true) {}</script><script>document.getElementById("x").textContent = "after"</script></body></html>';
+  expect(runDoc(buildPreviewDoc('html', page, { loopLimitMs: 100 })).getElementById('x')!.textContent).toBe('after');
+});
+
+it('does not count time spent waiting for the user to answer prompt()', () => {
+  const slowPrompt = (w: Window) => {
+    w.prompt = () => {
+      const end = Date.now() + 150;
+      while (Date.now() < end);
+      return '1';
+    };
+  };
+  const doc = buildPreviewDoc('javascript', 'for (let i = 0; i < 3; i++) { prompt("n"); } console.log("done");', { loopLimitMs: 100 });
+  const text = runDoc(doc, slowPrompt).getElementById('out')!.textContent;
+  expect(text).toContain('done');
+  expect(text).not.toContain(LOOP_STOPPED);
+});
+
+it('guards Python with a time check that ignores time spent in input()', () => {
+  const doc = buildPreviewDoc('python', 'while True: pass');
+  expect(doc).toContain('sys.settrace');
+  expect(doc).toContain('builtins.input');
+  expect(doc).toContain(LOOP_STOPPED);
 });

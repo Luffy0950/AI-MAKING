@@ -16,6 +16,7 @@
     "@ai-sdk/openai-compatible": "^3.0.111",
     "@ai-sdk/provider": "^4.0.43",
     "@ai-sdk/react": "^4.0.212",
+    "acorn": "^8.19.2",
     "ai": "^7.1.16",
     "docx": "^9.18.0",
     "exceljs": "^4.4.0",
