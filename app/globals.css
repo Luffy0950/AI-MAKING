@@ -28,32 +28,3 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Welcome page. The canvas keeps the mockup's 16:9 shape and scales with the window. */
-.welcome-stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: linear-gradient(to right, #ffffff 30%, #d9d9d9);
-}
-.welcome-canvas {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  transform: translateX(-50%);
-  container-type: inline-size;
-  --u: calc(100cqw / 1280);
-}
-.welcome-top { top: 0; bottom: auto; }
-.welcome-floor {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 19.45%;
-}
-@media (min-width: 768px) {
-  .welcome-stage { position: absolute; inset: 0; aspect-ratio: auto; }
-  .welcome-canvas { width: min(100vw, 177.78vh); }
-  .welcome-floor { height: calc(min(56.25vw, 100vh) * 0.1945); }
-}
