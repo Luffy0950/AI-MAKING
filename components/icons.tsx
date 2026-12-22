@@ -93,6 +93,19 @@ export const IdeaIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const NewChatIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+    <path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12.6 14.2 9 15l.8-3.6Z" />
+  </Icon>
+);
+
+export const PaperclipIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9" />
+  </Icon>
+);
+
 /** The blue B mark, same drawing as app/icon.svg. */
 export function BMark({ size = 32, className }: { size?: number; className?: string }) {
   return (

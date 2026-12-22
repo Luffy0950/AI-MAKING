@@ -8,7 +8,12 @@ import { AttachmentBar } from './AttachmentBar';
 import { ACCEPT, checkFiles } from '@/lib/files/accept';
 import { appVersions, latestAppId, reportVersions } from '@/lib/report/versions';
 import { greeting } from '@/lib/greeting';
-import { ArrowUpIcon, BLetter, PlusIcon, StopIcon } from './icons';
+import { STARTERS, type Starter } from '@/lib/starters';
+import { ArrowUpIcon, BLetter, CodeIcon, IdeaIcon, PaperclipIcon, ReportIcon, StopIcon } from './icons';
+
+const STARTER_ICONS: Record<Starter['id'], typeof CodeIcon> = { report: ReportIcon, app: CodeIcon, idea: IdeaIcon, file: PaperclipIcon };
+// Press feedback for buttons; no movement for people who turn motion off.
+const press = 'transition duration-150 active:scale-[0.96] motion-reduce:transform-none';
 
 const PRIVACY_NOTE = "Free tier: don't paste confidential or sensitive data.";
 function goTo(path: string) {
@@ -72,6 +77,7 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const versions = useMemo(() => new Map([...reportVersions(messages), ...appVersions(messages)]), [messages]);
   const newestApp = useMemo(() => latestAppId(messages), [messages]);
@@ -119,6 +125,18 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
     }
   }
 
+  // A starter fills the box and puts the cursor at the end, so the person finishes the request.
+  function pickStarter(s: Starter) {
+    setInput(s.prompt);
+    if (s.id === 'file' && pending.length === 0) fileInputRef.current?.click();
+    requestAnimationFrame(() => {
+      const el = textRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
+  }
+
   const lastAssistantIndex = messages.findLastIndex((m) => m.role === 'assistant');
 
   const empty = messages.length === 0;
@@ -139,7 +157,7 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
           e.preventDefault();
           send(input);
         }}
-        className={`rounded-[32px] bg-[#c9d1db] px-4 pt-4 pb-2 transition focus-within:shadow-lg focus-within:shadow-slate-900/10 dark:bg-slate-800 ${empty ? 'min-h-[146px]' : ''}`}
+        className={`rounded-[28px] bg-[#dfe4ea] px-4 pt-4 pb-2.5 ring-1 ring-slate-900/5 transition duration-150 focus-within:bg-white focus-within:shadow-xl focus-within:shadow-slate-900/10 focus-within:ring-2 focus-within:ring-blue-500/60 hover:ring-slate-900/15 dark:bg-slate-800 dark:focus-within:bg-slate-800 ${empty ? 'min-h-[140px]' : ''}`}
       >
         <input
           ref={fileInputRef}
@@ -157,30 +175,36 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
         </label>
         <textarea
           id={`ask-${id}`}
+          ref={textRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
           rows={empty ? 2 : 1}
-          placeholder="Ask anything..."
-          className="block max-h-48 w-full resize-none bg-transparent px-2 py-1 text-base text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100"
+          placeholder="Ask B-AI anything…"
+          className="block max-h-48 w-full resize-none bg-transparent px-2 py-1 text-[17px] leading-relaxed text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100"
         />
-        <div className={`flex items-center justify-between ${empty ? 'mt-6' : 'mt-1'}`}>
+        <div className={`flex items-center gap-2 ${empty ? 'mt-5' : 'mt-1'}`}>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={busy}
             aria-label="Attach files"
             title="Attach PDF, Word, Excel, CSV or text files"
-            className="-ml-2 grid size-11 place-items-center rounded-full text-black transition hover:bg-white/50 disabled:opacity-40 dark:text-slate-100 dark:hover:bg-slate-700"
+            className={`-ml-1 flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-slate-700 hover:bg-slate-900/5 hover:text-slate-900 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-700 ${press}`}
           >
-            <PlusIcon size={30} strokeWidth={1.8} />
+            <PaperclipIcon size={19} />
+            <span className="hidden sm:inline">Attach</span>
           </button>
+          <span className="ml-auto hidden text-xs text-slate-500 md:inline">
+            <kbd className="font-sans font-semibold">Enter</kbd> to send · <kbd className="font-sans font-semibold">Shift + Enter</kbd> new line
+          </span>
           {busy ? (
             <button
               type="button"
               onClick={() => stop()}
               aria-label="Stop answering"
-              className="grid size-10 place-items-center rounded-full bg-slate-800 text-white transition hover:bg-slate-700"
+              title="Stop"
+              className={`ml-auto grid size-11 place-items-center rounded-full bg-slate-900 text-white hover:bg-slate-700 md:ml-0 ${press}`}
             >
               <StopIcon size={18} />
             </button>
@@ -189,14 +213,15 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
               type="submit"
               disabled={!canSend}
               aria-label="Send"
-              className="grid size-10 place-items-center rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 disabled:opacity-0"
+              title="Send"
+              className={`ml-auto grid size-11 place-items-center rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/30 hover:bg-blue-700 disabled:bg-slate-400/50 disabled:shadow-none md:ml-0 dark:disabled:bg-slate-700 ${press} disabled:active:scale-100`}
             >
-              <ArrowUpIcon size={20} />
+              <ArrowUpIcon size={20} strokeWidth={2.5} />
             </button>
           )}
         </div>
       </form>
-      {!empty && <p className="mt-2 text-center text-xs text-slate-500">{PRIVACY_NOTE}</p>}
+      <p className="mt-2 text-center text-xs text-slate-500">{PRIVACY_NOTE}</p>
     </div>
   );
 
@@ -220,12 +245,35 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
       )}
       {empty ? (
         <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-16">
-          <div className="chat-hello w-full max-w-[566px]">
-            <h1 className="mb-3 flex items-center justify-center gap-4 text-center text-[2.1rem] leading-none font-bold tracking-tight text-black uppercase sm:text-[2.35rem] dark:text-slate-100">
-              <BLetter className="text-[2.6rem]" />
+          <div className="w-full max-w-[640px]">
+            <h1 className="flex items-center justify-center gap-3 text-center font-display text-[1.9rem] leading-tight font-extrabold tracking-tight text-slate-900 uppercase [font-stretch:110%] sm:text-[2.4rem] dark:text-slate-100">
+              <BLetter className="text-[1.2em] leading-none" />
               {greeting(new Date().getHours(), userName)}
             </h1>
+            <p className="mt-2 mb-6 text-center text-lg text-slate-600 dark:text-slate-400">What should we work on today?</p>
             {composer}
+            <ul aria-label="Ideas to start with" className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {STARTERS.map((s) => {
+                const Icon = STARTER_ICONS[s.id];
+                return (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      onClick={() => pickStarter(s)}
+                      className={`group flex min-h-16 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left hover:border-blue-300 hover:bg-blue-50/60 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 ${press}`}
+                    >
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700 transition-colors duration-150 group-hover:bg-blue-600 group-hover:text-white dark:bg-slate-800 dark:text-slate-200">
+                        <Icon size={20} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold text-slate-900 dark:text-slate-100">{s.label}</span>
+                        <span className="block text-sm text-slate-500">{s.hint}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
       ) : (
