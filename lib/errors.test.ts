@@ -37,3 +37,9 @@ it('uses the exact copy from the spec', () => {
   expect(API_KEY_MESSAGE).toBe('Missing Gemini API key. Add GOOGLE_GENERATIVE_AI_API_KEY to .env.local and restart.');
   expect(GENERIC_MESSAGE).toBe('Something went wrong. Please try again.');
 });
+
+it('tells people what time B-AI is back when every AI is out of quota', () => {
+  const now = Date.parse('2026-12-22T05:00:00Z');
+  const err = Object.assign(new Error('Every AI is out of free quota.'), { name: 'AllBusyError', retryAt: now + 3 * 3600_000 });
+  expect(friendlyError(err, now)).toBe("All the free AIs have used up today's limit. B-AI will be back at 4:00 PM (in about 3 hours).");
+});

@@ -1,6 +1,6 @@
 import { it, expect, vi } from 'vitest';
 import type { LanguageModelV4, LanguageModelV4CallOptions } from '@ai-sdk/provider';
-import { isQuotaError, withFallbacks } from './models';
+import { AllBusyError, isQuotaError, withFallbacks } from './models';
 
 function fake(id: string, fail?: unknown): LanguageModelV4 & { calls: LanguageModelV4CallOptions[] } {
   const calls: LanguageModelV4CallOptions[] = [];
@@ -77,19 +77,32 @@ it('skips a model for a minute after its quota error, then tries it again', asyn
   expect(gemini.calls).toHaveLength(2);
 });
 
-it('rethrows non-quota primary errors, and the primary quota error when every backup fails', async () => {
+const busy = (cause: unknown, retryAt: number) => expect.objectContaining({ name: 'AllBusyError', cause, retryAt });
+
+it('rethrows non-quota primary errors; when every AI is out of quota, says when the first is back', async () => {
   const bad = Object.assign(new Error('bad request'), { statusCode: 400 });
   await expect(withFallbacks(fake('gemini', bad), [{ label: 'B', model: fake('b') }], fresh()).doStream(opts())).rejects.toBe(bad);
-  await expect(withFallbacks(fake('gemini', quota), [], fresh()).doStream(opts())).rejects.toBe(quota);
+  await expect(withFallbacks(fake('gemini', quota), [], fresh()).doStream(opts())).rejects.toEqual(busy(quota, 60_000));
   await expect(
     withFallbacks(fake('gemini', quota), [{ label: 'B', model: fake('b', badKey) }], fresh()).doStream(opts()),
-  ).rejects.toBe(quota);
+  ).rejects.toEqual(busy(quota, 60_000));
+});
+
+it('waits as long as each AI asks and reports the soonest time one comes back', async () => {
+  const slow = Object.assign(new Error('rate limit'), { statusCode: 429, responseHeaders: { 'retry-after': '600' } });
+  const soon = Object.assign(new Error('rate limit'), { statusCode: 429, responseHeaders: { 'retry-after': '120' } });
+  const state = new Map<string, number>();
+  const m = withFallbacks(fake('gemini', slow), [{ label: 'B', model: fake('b', soon) }], { now: () => 0, state });
+  const err = await Promise.resolve(m.doStream(opts())).catch((e: unknown) => e as AllBusyError);
+  expect(err).toBeInstanceOf(AllBusyError);
+  expect((err as AllBusyError).retryAt).toBe(120_000);
+  expect(state.get('gemini:gemini')).toBe(600_000);
 });
 
 it('gives a cooling primary one more try when every backup fails', async () => {
   const state = new Map<string, number>([['gemini:gemini', 60_000]]);
   const gemini = fake('gemini', quota);
   const m = withFallbacks(gemini, [{ label: 'B', model: fake('b', badKey) }], { now: () => 0, state });
-  await expect(m.doStream(opts())).rejects.toBe(quota);
+  await expect(m.doStream(opts())).rejects.toEqual(busy(quota, 60_000));
   expect(gemini.calls).toHaveLength(1);
 });

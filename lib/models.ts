@@ -1,6 +1,7 @@
 import type { LanguageModelV4, LanguageModelV4CallOptions, LanguageModelV4Prompt } from '@ai-sdk/provider';
+import { retryAfterMs } from './retry-time';
 
-/** How long to skip the primary model after it says its quota is used up. */
+/** How long to skip a model after a quota error that does not say how long to wait. */
 export const COOLDOWN_MS = 60_000;
 
 /** Cooldown end time per model, shared across requests so later messages skip a model that is out of quota. */
@@ -18,6 +19,17 @@ export function isQuotaError(error: unknown): boolean {
 }
 
 export type Backup = { label: string; model: LanguageModelV4 };
+
+/** Every AI is out of free quota. retryAt is when the first one takes requests again (ms since 1970). */
+export class AllBusyError extends Error {
+  name = 'AllBusyError';
+  constructor(
+    readonly retryAt: number,
+    readonly cause: unknown,
+  ) {
+    super('Every AI is out of free quota.');
+  }
+}
 
 type FallbackOptions = {
   /** Called with the backup's label each time a backup answers instead of the primary. */
@@ -42,7 +54,14 @@ export function withFallbacks(
   { onSwitch, toBackupPrompt, now = Date.now, state = sharedState }: FallbackOptions = {},
 ): LanguageModelV4 {
   const cooling = (m: LanguageModelV4) => now() < (state.get(keyOf(m)) ?? 0);
-  const cool = (m: LanguageModelV4) => state.set(keyOf(m), now() + COOLDOWN_MS);
+  // Rest a model for as long as its error asks (a daily limit waits until the daily reset).
+  const cool = (m: LanguageModelV4, error: unknown) => state.set(keyOf(m), now() + (retryAfterMs(error, now()) ?? COOLDOWN_MS));
+  const allModels = [primary, ...backups.map((b) => b.model)];
+  const busy = (error: unknown) => {
+    if (!isQuotaError(error)) return error;
+    const times = allModels.map((m) => state.get(keyOf(m)) ?? 0).filter((t) => t > now());
+    return times.length ? new AllBusyError(Math.min(...times), error) : error;
+  };
 
   async function run<T>(call: (m: LanguageModelV4, o: LanguageModelV4CallOptions) => PromiseLike<T>, options: LanguageModelV4CallOptions) {
     let firstError: unknown;
@@ -51,8 +70,9 @@ export function withFallbacks(
       try {
         return await call(primary, options);
       } catch (error) {
-        if (!backups.length || !isQuotaError(error)) throw error;
-        cool(primary);
+        if (!isQuotaError(error)) throw error;
+        cool(primary, error);
+        if (!backups.length) throw busy(error);
         firstError = error;
       }
     }
@@ -71,14 +91,21 @@ export function withFallbacks(
         return result;
       } catch (error) {
         console.warn(`[models] backup ${label} failed: ${(error as Error)?.message ?? error}`);
-        if (isQuotaError(error)) cool(model);
+        if (isQuotaError(error)) cool(model, error);
         firstError ??= error;
       }
     }
     // Every backup failed or was cooling down: if the primary was skipped, give it one more try
     // (its error, e.g. "free limit reached", is the clearest one to show).
-    if (!triedPrimary) return call(primary, options);
-    throw firstError;
+    if (!triedPrimary) {
+      try {
+        return await call(primary, options);
+      } catch (error) {
+        if (isQuotaError(error)) cool(primary, error);
+        throw busy(error);
+      }
+    }
+    throw busy(firstError);
   }
 
   return {
