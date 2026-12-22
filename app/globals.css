@@ -12,6 +12,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-archivo);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,69 +28,32 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Welcome page: one short entrance, then a slow float. */
-@keyframes w-rise {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: none; }
+/* Welcome page. The canvas keeps the mockup's 16:9 shape and scales with the window. */
+.welcome-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(to right, #ffffff 30%, #d9d9d9);
 }
-@keyframes w-lid {
-  from { transform: rotateX(-92deg); }
-  to { transform: rotateX(0deg); }
+.welcome-canvas {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  transform: translateX(-50%);
+  container-type: inline-size;
+  --u: calc(100cqw / 1280);
 }
-@keyframes w-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+.welcome-top { top: 0; bottom: auto; }
+.welcome-floor {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 19.45%;
 }
-@keyframes w-shadow {
-  0%, 100% { transform: scaleX(1); opacity: 1; }
-  50% { transform: scaleX(0.85); opacity: 0.6; }
-}
-@keyframes w-type {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
-}
-@keyframes w-grow {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-@keyframes w-glow {
-  0%, 100% { opacity: 0.55; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.1); }
-}
-@keyframes w-blink {
-  50% { opacity: 0; }
-}
-
-.welcome .w-rise { animation: w-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.welcome .w-tile { animation: w-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
-.welcome .w-laptop { animation: w-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both; }
-.welcome .w-lid {
-  transform-origin: bottom center;
-  animation: w-lid 1100ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both;
-}
-.welcome .w-float { animation: w-float 6s ease-in-out 1.9s infinite; }
-.welcome .w-shadow { animation: w-shadow 6s ease-in-out 1.9s infinite; }
-.welcome .w-type { animation: w-type 600ms steps(12) calc(900ms + var(--i) * 260ms) both; }
-.welcome .w-bar {
-  transform-origin: bottom;
-  animation: w-grow 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(800ms + var(--i) * 90ms) both;
-}
-.welcome .w-glow { animation: w-glow 3.2s ease-in-out infinite; }
-.welcome .w-caret { animation: w-blink 1s steps(1) infinite; }
-
-.welcome .w-floor {
-  background-color: #cbced5;
-  background-image:
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.12), transparent 30%),
-    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='72'><rect width='240' height='36' fill='%23cfd2d8'/><rect x='240' width='240' height='36' fill='%23c8cbd2'/><rect y='36' width='120' height='36' fill='%23c5c8cf'/><rect x='120' y='36' width='240' height='36' fill='%23cdd0d6'/><rect x='360' y='36' width='120' height='36' fill='%23c5c8cf'/><path d='M0 35.5H480M0 71.5H480M0.5 0V36M240.5 0V36M120.5 36V72M360.5 36V72' stroke='%23aeb2ba' stroke-width='1'/><path d='M20 12h80M140 24h70M270 10h110M300 26h60M30 52h60M160 48h120M200 62h90M390 54h60' stroke='%23b9bcc4' stroke-width='1' opacity='.6'/></svg>");
-  background-size: auto, 480px 72px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .welcome *, .welcome *::before, .welcome *::after { animation: none !important; }
-}
-
-.chat-hello { animation: w-rise 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-@media (prefers-reduced-motion: reduce) {
-  .chat-hello { animation: none; }
+@media (min-width: 768px) {
+  .welcome-stage { position: absolute; inset: 0; aspect-ratio: auto; }
+  .welcome-canvas { width: min(100vw, 177.78vh); }
+  .welcome-floor { height: calc(min(56.25vw, 100vh) * 0.1945); }
 }

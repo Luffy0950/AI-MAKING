@@ -1,194 +1,158 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
-import { BMark, CodeIcon, IdeaIcon, ReportIcon, Wordmark } from '@/components/icons';
+import type { CSSProperties, ReactNode } from 'react';
+import { Wordmark } from '@/components/icons';
+import { Floor } from './Floor';
+import { Laptop } from './Laptop';
+import { CodeArt, IdeaArt, SheetArt } from './TileArt';
+import { BookBulbBadge, CodeBadge, ReportBadge } from './Badges';
 
 export const metadata: Metadata = { title: 'Welcome to B-AI' };
 
+// The page is laid out on the mockup's own 1280 x 720 grid: u(10) is 10 mockup pixels, scaled to the screen.
+const u = (n: number) => `calc(${n} * var(--u))`;
+
 export default function WelcomePage() {
   return (
-    <main className="welcome relative flex min-h-screen flex-col overflow-hidden bg-[#f3f4f7] text-slate-900">
-      {/* Soft swoosh behind the art */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-10 h-[620px] w-[980px] rounded-[50%] bg-[#e6e8ee]" />
-      <Dots className="left-[46%] top-14" />
-      <Dots className="bottom-[22%] right-8" />
-
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-6 pt-12 pb-28 md:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pt-0">
-        <section className="w-rise">
-          <h1 className="leading-[0.85]">
-            <Wordmark className="block text-[clamp(5rem,14vw,11rem)]" />
-            <span className="mt-6 block text-[clamp(2rem,4.2vw,3.5rem)] font-black tracking-tight">WEBSITE</span>
-            <span className="block text-[clamp(2rem,4.2vw,3.5rem)] font-light tracking-tight text-slate-700">BUILDERS</span>
-          </h1>
-          <p className="mt-6 max-w-sm text-base leading-relaxed text-slate-600">
-            Ask questions with sources, turn files into reports, and build small apps you can try right in the chat.
-          </p>
-          <Link
-            href="/login"
-            className="group mt-8 inline-flex min-h-11 items-center gap-2 rounded-full bg-blue-600 px-6 text-sm font-bold tracking-widest text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
-          >
-            LOG IN
-            <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-              →
-            </span>
-          </Link>
-        </section>
-
-        <section aria-label="What B-AI can do" className="relative mx-auto h-[440px] w-full max-w-[640px] self-end sm:h-[520px]">
-          <Tile className="left-0 top-0 w-[46%] [--d:150ms]" icon={<CodeIcon />} label="Build apps">
-            <CodeArt />
-          </Tile>
-          <Tile className="right-0 top-6 w-[48%] [--d:300ms]" icon={<ReportIcon />} label="Make reports">
-            <ReportArt />
-          </Tile>
-          <Tile className="bottom-8 right-0 w-[34%] [--d:450ms]" icon={<IdeaIcon />} label="Get ideas">
-            <IdeaArt />
-          </Tile>
-          <Laptop />
-        </section>
+    <main className="welcome relative min-h-screen overflow-hidden bg-white text-[#0d1912]">
+      {/* Phones: the words first, the picture below. */}
+      <div className="px-6 pt-10 md:hidden">
+        <Words size={0.62} />
       </div>
 
-      {/* Wood-plank floor */}
-      <div aria-hidden="true" className="w-floor absolute inset-x-0 bottom-0 h-32" />
+      <div className="welcome-stage">
+        <div className="welcome-floor">
+          <Floor />
+        </div>
+        <div className="welcome-canvas welcome-top" aria-hidden="true">
+          <Backdrop />
+        </div>
+        <div className="welcome-canvas">
+          <Dots style={{ left: u(33), top: u(37) }} />
+          <Dots style={{ left: u(676), top: u(532) }} />
+
+          <div className="absolute hidden md:block" style={{ left: u(28), top: u(152) }}>
+            <Words size={1} />
+          </div>
+
+          <section aria-label="What B-AI can do">
+            <Tile left={427} top={76} width={320} height={410} delay={150} badge={<CodeBadge />} label="Build apps and code">
+              <div className="absolute overflow-hidden" style={{ left: u(20), top: u(60), width: u(253), height: u(310) }}>
+                <CodeArt />
+              </div>
+            </Tile>
+            <Tile left={678} top={76} width={312} height={410} delay={300} badge={<ReportBadge />} label="Make reports and charts">
+              <div className="absolute" style={{ left: u(20), top: u(66), width: u(275), height: u(320) }}>
+                <SheetArt />
+              </div>
+            </Tile>
+            <Tile left={928} top={76} width={332} height={384} delay={450} badge={<BookBulbBadge />} label="Get ideas and guides">
+              <div className="absolute overflow-hidden rounded-r-[calc(28*var(--u))]" style={{ left: u(20), top: u(62), width: u(312), height: u(306) }}>
+                <IdeaArt />
+              </div>
+            </Tile>
+          </section>
+
+          <div className="absolute" style={{ left: u(712), top: u(272), width: u(548) }}>
+            <Laptop />
+          </div>
+        </div>
+      </div>
     </main>
   );
 }
 
-function Dots({ className }: { className: string }) {
+function Words({ size }: { size: number }) {
+  const s = (n: number) => (size === 1 ? u(n) : `${(n * size) / 16}rem`);
+  return (
+    <div className="w-rise">
+      <h1>
+        <Wordmark className="block leading-[0.8]" style={{ fontSize: s(158), fontStretch: "100%" }} />
+        <span
+          className="mt-[0.2em] block font-display leading-[0.82] font-black tracking-tight [font-stretch:100%]"
+          style={{ fontSize: s(74) }}
+        >
+          WEBSITE
+        </span>
+        <span className="block font-display leading-[0.95] font-normal tracking-tight [font-stretch:100%]" style={{ fontSize: s(68) }}>
+          BUILDERS
+        </span>
+      </h1>
+      <Link
+        href="/login"
+        className="mt-[1.7em] inline-block bg-gradient-to-b from-[#2f9bff] to-[#0047d9] bg-clip-text font-display font-black text-transparent [font-stretch:115%] drop-shadow-[0_2px_1px_rgba(0,0,0,0.2)] transition hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+        style={{ fontSize: s(30), marginTop: size === 1 ? u(80) : '1.6rem' }}
+      >
+        LOG IN
+      </Link>
+    </div>
+  );
+}
+
+function Backdrop() {
+  return (
+    <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 1280 720" preserveAspectRatio="none">
+      <defs>
+        <radialGradient id="wb-glow" cx="0.62" cy="0.62" r="0.5">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* The big curve across the top right */}
+      <path d="M560 0 C 760 40, 860 10, 1000 0 Z" fill="#e9e9e9" />
+      <path d="M980 0 C 900 120, 1060 120, 1280 70 L1280 0 Z" fill="#cfcfcf" opacity="0.7" />
+      <path d="M760 0 C 840 60, 930 40, 1010 0 Z" fill="#ffffff" />
+      <rect width="1280" height="720" fill="url(#wb-glow)" />
+    </svg>
+  );
+}
+
+function Dots({ style }: { style: CSSProperties }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute h-20 w-28 opacity-60 [background-image:radial-gradient(#9aa3b2_1.4px,transparent_1.6px)] [background-size:14px_14px] ${className}`}
+      className="absolute [background-image:radial-gradient(#3b3b3b_1px,transparent_1.3px)] opacity-80"
+      style={{ ...style, width: u(24), height: u(24), backgroundSize: `${u(8)} ${u(8)}` }}
     />
   );
 }
 
-function Tile({ className, icon, label, children }: { className: string; icon: ReactNode; label: string; children: ReactNode }) {
+function Tile({
+  left,
+  top,
+  width,
+  height,
+  delay,
+  badge,
+  label,
+  children,
+}: {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  delay: number;
+  badge: ReactNode;
+  label: string;
+  children: ReactNode;
+}) {
   return (
-    <figure className={`w-tile absolute ${className}`}>
-      <div className="overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5">{children}</div>
-      <figcaption className="absolute -left-3 -top-3 flex items-center gap-2">
-        <span className="grid size-11 place-items-center rounded-2xl bg-white text-blue-600 shadow-md ring-1 ring-slate-900/5">{icon}</span>
-        <span className="sr-only">{label}</span>
-      </figcaption>
+    <figure
+      className="w-tile absolute"
+      style={{ left: u(left), top: u(top), width: u(width), height: u(height), ['--d' as string]: `${delay}ms` }}
+    >
+      <div
+        className="absolute inset-x-0 bottom-0 rounded-[calc(30*var(--u))] bg-gradient-to-b from-[#f2f2f2] to-[#c9c9c9] shadow-[0_calc(10*var(--u))_calc(24*var(--u))_rgba(0,0,0,0.18)]"
+        style={{ top: u(24) }}
+      />
+      {children}
+      <div
+        className="absolute top-0 left-0 grid place-items-center rounded-[calc(22*var(--u))] bg-gradient-to-br from-[#e6e6e6] to-[#b9b9b9] shadow-[0_calc(6*var(--u))_calc(14*var(--u))_rgba(0,0,0,0.25)]"
+        style={{ width: u(107), height: u(100) }}
+      >
+        {badge}
+      </div>
+      <figcaption className="sr-only">{label}</figcaption>
     </figure>
-  );
-}
-
-const CODE_LINES = [
-  ['#c084fc', 30, '#60a5fa', 40],
-  ['#94a3b8', 14, '#34d399', 55],
-  ['#94a3b8', 14, '#fbbf24', 36, '#60a5fa', 20],
-  ['#94a3b8', 28, '#f472b6', 44],
-  ['#c084fc', 30, '#60a5fa', 24],
-] as const;
-
-function CodeArt() {
-  return (
-    <div className="aspect-[4/3] bg-[#0f172a] p-5 pt-6">
-      <div className="mb-4 flex gap-1.5">
-        <i className="size-2.5 rounded-full bg-red-400" />
-        <i className="size-2.5 rounded-full bg-amber-400" />
-        <i className="size-2.5 rounded-full bg-emerald-400" />
-      </div>
-      <div className="space-y-3">
-        {CODE_LINES.map((line, i) => (
-          <div key={i} className="w-type flex gap-2" style={{ ['--i' as string]: i }}>
-            {chunk(line).map(([color, width], j) => (
-              <span key={j} className="h-2 rounded-full" style={{ background: color, width: `${width}%` }} />
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function chunk(line: readonly (string | number)[]): [string, number][] {
-  const out: [string, number][] = [];
-  for (let i = 0; i < line.length; i += 2) out.push([line[i] as string, line[i + 1] as number]);
-  return out;
-}
-
-const BARS = [42, 68, 54, 86, 64];
-
-function ReportArt() {
-  return (
-    <div className="aspect-[4/3] p-5 pt-7">
-      <div className="mb-3 h-2 w-1/3 rounded-full bg-slate-300" />
-      <div className="grid grid-cols-[1fr_1.1fr] gap-4">
-        <div className="space-y-1.5">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className={`flex gap-1 ${i === 0 ? 'opacity-90' : ''}`}>
-              <span className={`h-2.5 flex-1 rounded-sm ${i === 0 ? 'bg-blue-200' : 'bg-slate-100'}`} />
-              <span className={`h-2.5 w-1/3 rounded-sm ${i === 0 ? 'bg-blue-200' : 'bg-slate-100'}`} />
-            </div>
-          ))}
-        </div>
-        <div className="flex h-full items-end gap-1.5 border-b border-l border-slate-200 pb-0.5 pl-1">
-          {BARS.map((h, i) => (
-            <span
-              key={i}
-              className="w-bar flex-1 rounded-t-sm bg-gradient-to-t from-blue-600 to-blue-400"
-              style={{ height: `${h}%`, ['--i' as string]: i }}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function IdeaArt() {
-  return (
-    <div className="relative grid aspect-square place-items-center bg-gradient-to-br from-amber-50 via-white to-blue-50">
-      <div className="w-glow absolute size-28 rounded-full bg-amber-300/50 blur-2xl" />
-      <svg viewBox="0 0 64 64" className="relative w-1/2" aria-hidden="true">
-        <path
-          d="M32 8a18 18 0 0 0-10.8 32.4c1.8 1.4 2.8 3.4 2.8 5.6v2h16v-2c0-2.2 1-4.2 2.8-5.6A18 18 0 0 0 32 8Z"
-          fill="#fde68a"
-          stroke="#f59e0b"
-          strokeWidth="2.5"
-        />
-        <path d="M26 54h12M28 59h8" stroke="#64748b" strokeWidth="3" strokeLinecap="round" />
-        <path d="M27 34l5-6 5 6" fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </div>
-  );
-}
-
-function Laptop() {
-  return (
-    <div aria-hidden="true" className="w-laptop absolute bottom-0 left-[4%] w-[62%] [perspective:1200px]">
-      <div className="w-float">
-        <div className="w-lid mx-auto w-[86%] rounded-t-2xl bg-slate-800 p-[3.5%] pb-[4.5%] shadow-2xl">
-          <div className="aspect-[16/10] overflow-hidden rounded-md bg-white">
-            <div className="flex h-full">
-              <div className="w-1/4 space-y-2 bg-[#eef1f6] p-2">
-                <div className="text-[0.6rem] leading-none">
-                  <Wordmark />
-                </div>
-                <div className="h-1.5 w-4/5 rounded-full bg-slate-300" />
-                <div className="h-1.5 w-3/5 rounded-full bg-slate-300" />
-                <div className="h-1.5 w-4/6 rounded-full bg-slate-300" />
-              </div>
-              <div className="flex flex-1 flex-col items-center justify-center gap-2 p-3">
-                <div className="flex items-center gap-1.5">
-                  <BMark size={14} />
-                  <span className="h-2 w-20 rounded-full bg-slate-700" />
-                </div>
-                <div className="w-screen-type flex h-6 w-4/5 items-center rounded-lg bg-slate-100 px-2">
-                  <span className="w-caret h-2.5 w-px bg-blue-600" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="relative h-3 rounded-b-xl bg-gradient-to-b from-slate-300 to-slate-400 shadow-lg">
-          <div className="absolute left-1/2 top-0 h-1 w-1/6 -translate-x-1/2 rounded-b-md bg-slate-500/50" />
-        </div>
-      </div>
-      <div className="w-shadow mx-auto mt-3 h-3 w-4/5 rounded-[50%] bg-slate-900/20 blur-md" />
-    </div>
   );
 }
