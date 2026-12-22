@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import type { UIMessage } from 'ai';
-import { reportVersions } from './versions';
+import { appVersions, chainVersions, reportVersions } from './versions';
 
 const report = (id: string, title: string, revises?: string, state = 'output-available') =>
   ({
@@ -38,4 +38,33 @@ it('ignores reports whose outline check failed', () => {
   const v = reportVersions([asst(bad), asst(report('y', 'Weekly'))]);
   expect(v.has('x')).toBe(false);
   expect(v.get('y')).toBe(1);
+});
+
+const app = (id: string, title: string, revises?: string, state = 'output-available') =>
+  ({
+    type: 'tool-create_app',
+    toolCallId: id,
+    state,
+    input: { title, revises, language: 'html', filename: 'a.html', code: 'x', summary: 's' },
+    output: { ok: true },
+  }) as unknown as UIMessage['parts'][number];
+
+it('counts app versions per app', () => {
+  const v = appVersions([asst(app('a', 'Calc')), asst(app('b', 'Calc (blue)', 'Calc')), asst(app('c', 'Todo'))]);
+  expect(v.get('a')).toBe(1);
+  expect(v.get('b')).toBe(2);
+  expect(v.get('c')).toBe(1);
+});
+
+it('keeps reports and apps with the same title in separate chains', () => {
+  const messages = [asst(report('r', 'Calc')), asst(app('a', 'Calc'))];
+  expect(reportVersions(messages).get('r')).toBe(1);
+  expect(reportVersions(messages).has('a')).toBe(false);
+  expect(appVersions(messages).get('a')).toBe(1);
+});
+
+it('gives both versions of one app the same chain number', () => {
+  const c = chainVersions([asst(app('a', 'Calc')), asst(app('b', 'Calc (blue)', 'Calc')), asst(app('c', 'Todo'))], 'tool-create_app');
+  expect(c.get('a')!.chain).toBe(c.get('b')!.chain);
+  expect(c.get('c')!.chain).not.toBe(c.get('a')!.chain);
 });

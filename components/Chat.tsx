@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEven
 import { Message } from './Message';
 import { AttachmentBar } from './AttachmentBar';
 import { ACCEPT, checkFiles } from '@/lib/files/accept';
-import { reportVersions } from '@/lib/report/versions';
+import { appVersions, reportVersions } from '@/lib/report/versions';
 
 const PRIVACY_NOTE = "Free tier: don't paste confidential or sensitive data.";
 function goTo(path: string) {
@@ -69,7 +69,7 @@ export function Chat({ id, initialMessages, onSave }: Props) {
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const versions = useMemo(() => reportVersions(messages), [messages]);
+  const versions = useMemo(() => new Map([...reportVersions(messages), ...appVersions(messages)]), [messages]);
   const busy = status === 'submitted' || status === 'streaming';
 
   useEffect(() => {
