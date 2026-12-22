@@ -15,7 +15,7 @@ import type { Role, User } from '@/lib/db/users';
 
 const field = 'rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm dark:border-zinc-700';
 const smallBtn =
-  'rounded-md border border-zinc-300 px-2 py-1 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900';
+  'rounded-md disabled:opacity-50 border border-zinc-300 px-2 py-1 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -31,6 +31,7 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [given, setGiven] = useState<{ name: string; password: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [acting, setActing] = useState(false);
 
   const handleAuth = useCallback(
     (err: unknown): boolean => {
@@ -69,18 +70,26 @@ export default function AdminPage() {
     setCopied(false);
   }
 
+  async function reload() {
+    try {
+      setUsers(await fetchUsers());
+    } catch (err) {
+      if (!handleAuth(err)) setError('Done, but the list could not be refreshed. Reload the page to see it.');
+    }
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError('');
     try {
       const out = await addUser({ username: username.trim(), displayName: displayName.trim(), role });
-      setUsers(await fetchUsers());
       showPassword(out.user.displayName, out.password);
       setDisplayName('');
       setUsername('');
       setRole('user');
       setShowForm(false);
+      await reload();
     } catch (err) {
       if (!handleAuth(err)) setError(err instanceof Error ? err.message : 'Could not add that person.');
     } finally {
@@ -89,13 +98,17 @@ export default function AdminPage() {
   }
 
   async function act(user: User, action: 'reset' | 'disable' | 'enable' | 'role', newRole?: Role) {
+    if (acting) return;
+    setActing(true);
     setError('');
     try {
       const out = await updateUser(user.id, action, newRole);
-      setUsers(await fetchUsers());
       if (out.password) showPassword(out.user.displayName, out.password);
+      await reload();
     } catch (err) {
       if (!handleAuth(err)) setError(err instanceof Error ? err.message : 'Could not update that account.');
+    } finally {
+      setActing(false);
     }
   }
 
@@ -168,6 +181,9 @@ export default function AdminPage() {
           <button type="button" onClick={() => void copy()} className={smallBtn}>
             {copied ? 'Copied' : 'Copy'}
           </button>
+          <button type="button" onClick={() => setGiven(null)} className={smallBtn}>
+            Dismiss
+          </button>
         </div>
       )}
 
@@ -224,15 +240,15 @@ export default function AdminPage() {
                 <td className="py-2">{u.role === 'admin' ? 'Admin' : 'User'}</td>
                 <td className="py-2">{u.disabled ? 'Disabled' : 'Active'}</td>
                 <td className="flex flex-wrap justify-end gap-2 py-2">
-                  <button type="button" onClick={() => void act(u, 'reset')} className={smallBtn}>
+                  <button type="button" disabled={acting} onClick={() => void act(u, 'reset')} className={smallBtn}>
                     Reset password
                   </button>
                   {!self && (
                     <>
-                      <button type="button" onClick={() => void act(u, u.disabled ? 'enable' : 'disable')} className={smallBtn}>
+                      <button type="button" disabled={acting} onClick={() => void act(u, u.disabled ? 'enable' : 'disable')} className={smallBtn}>
                         {u.disabled ? 'Enable' : 'Disable'}
                       </button>
-                      <button type="button" onClick={() => void act(u, 'role', u.role === 'admin' ? 'user' : 'admin')} className={smallBtn}>
+                      <button type="button" disabled={acting} onClick={() => void act(u, 'role', u.role === 'admin' ? 'user' : 'admin')} className={smallBtn}>
                         {u.role === 'admin' ? 'Make user' : 'Make admin'}
                       </button>
                     </>
