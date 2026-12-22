@@ -52,3 +52,8 @@ export function titleFrom(messages: UIMessage[]): string {
   }
   return text.length > TITLE_MAX ? text.slice(0, TITLE_MAX) + '…' : text;
 }
+
+export function removeLocalChats(ids: string[]): void {
+  const gone = new Set(ids);
+  writeAll(readAll().filter((c) => !gone.has(c.id)));
+}

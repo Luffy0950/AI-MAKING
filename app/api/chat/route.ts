@@ -16,10 +16,13 @@ import { repairToolInput } from '@/lib/report/repair';
 import { withFallbacks } from '@/lib/models';
 import { buildBackups } from '@/lib/backups';
 import { toBackupPrompt } from '@/lib/files/backup-prompt';
+import { requireUser } from '@/lib/auth/guard';
 
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
+  const auth = requireUser(req);
+  if (auth instanceof Response) return auth;
   const { messages }: { messages: UIMessage[] } = await req.json();
   // Turn attached Excel/CSV/Word/text files into text the model can read; PDFs pass through.
   const { messages: prepared, files } = await prepareMessages(messages);
