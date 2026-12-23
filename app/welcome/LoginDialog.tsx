@@ -75,7 +75,7 @@ export function LoginDialog() {
             aria-describedby={error ? `${id}-error` : undefined}
             className={`h-12 w-full rounded-xl border bg-white px-3.5 text-base ${
               id === 'password' ? 'pr-18' : ''
-            } ${error ? 'border-[#c02626]' : 'border-[#7d858c]'}`}
+            } ${error ? 'border-[#c02626]' : 'border-zinc-400'}`}
           />
           {id === 'password' && (
             <button
@@ -83,7 +83,7 @@ export function LoginDialog() {
               aria-pressed={showPassword}
               aria-label="Show password"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0.5 right-0.5 min-w-15 rounded-xl px-3 text-sm font-semibold text-[#0b5fe0]"
+              className="absolute inset-y-0.5 right-0.5 min-w-15 rounded-xl px-3 text-sm font-semibold text-brand"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
@@ -108,7 +108,7 @@ export function LoginDialog() {
         aria-labelledby="auth-title"
         onClose={() => setOpen(false)}
         onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}
-        className="auth m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl bg-white text-[#0d1411]"
+        className="auth m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl bg-white text-ink"
       >
         <form ref={form} onSubmit={submit} noValidate className="grid gap-4 p-7">
           <div className="flex items-center justify-between">
@@ -134,7 +134,7 @@ export function LoginDialog() {
           <button
             type="submit"
             aria-disabled={busy}
-            className="press mt-1 h-12 rounded-xl bg-[#0b5fe0] font-bold text-white hover:bg-[#084ab0] aria-disabled:opacity-70"
+            className="press mt-1 h-12 rounded-xl bg-brand font-bold text-white hover:bg-brand-dark aria-disabled:opacity-70"
           >
             {busy ? 'One moment…' : 'Log in'}
           </button>

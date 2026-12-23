@@ -2,9 +2,63 @@
 @import "highlight.js/styles/github-dark.css";
 @plugin "@tailwindcss/typography";
 
+/* B-AI colors, taken from the B-AI Website Builders board:
+   warm off-white paper, the wordmark's blue for actions, its near-black for text,
+   and the clay duck's yellow and orange for small touches only (they are too light for text). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f4f1;
+  --foreground: #121c17;
+}
+
+@theme {
+  --color-paper: #f6f4f1;
+  --color-paper-deep: #ece8e1;
+  --color-paper-line: #ddd8cf;
+  --color-ink: #121c17;
+  --color-brand: #0068e8;
+  --color-brand-dark: #0054db;
+  --color-brand-light: #0083f9;
+  --color-duck: #eeb414;
+  --color-duck-soft: #fbefc7;
+  --color-beak: #e96e0c;
+
+  /* Tailwind's blue becomes the wordmark blue, so every blue button and link matches. */
+  --color-blue-50: #edf4ff;
+  --color-blue-100: #dae9ff;
+  --color-blue-200: #bcd7ff;
+  --color-blue-300: #8dbcff;
+  --color-blue-400: #4b98fb;
+  --color-blue-500: #1a7df3;
+  --color-blue-600: #0068e8;
+  --color-blue-700: #0054db;
+  --color-blue-800: #0645b0;
+  --color-blue-900: #0b3a8a;
+  --color-blue-950: #0b2554;
+
+  /* Greys lean warm, toward the board's paper and ink. 500 and darker pass 4.5:1 on paper and white. */
+  --color-zinc-50: #faf9f7;
+  --color-zinc-100: #f1efeb;
+  --color-zinc-200: #e4e0d9;
+  --color-zinc-300: #d2cdc4;
+  --color-zinc-400: #a19c92;
+  --color-zinc-500: #66625b;
+  --color-zinc-600: #57544e;
+  --color-zinc-700: #45433e;
+  --color-zinc-800: #2c2e2a;
+  --color-zinc-900: #1b211d;
+  --color-zinc-950: #121c17;
+
+  --color-slate-50: #faf9f7;
+  --color-slate-100: #f1efeb;
+  --color-slate-200: #e4e0d9;
+  --color-slate-300: #d2cdc4;
+  --color-slate-400: #a19c92;
+  --color-slate-500: #66625b;
+  --color-slate-600: #57544e;
+  --color-slate-700: #45433e;
+  --color-slate-800: #2c2e2a;
+  --color-slate-900: #1b211d;
+  --color-slate-950: #121c17;
 }
 
 @theme inline {
@@ -17,8 +71,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #121c17;
+    --foreground: #f1efeb;
   }
 }
 
@@ -28,3 +82,7 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+::selection {
+  background: var(--color-duck-soft);
+  color: var(--color-ink);
+}

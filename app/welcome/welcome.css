@@ -1,15 +1,16 @@
-/* Welcome page, ported unchanged from the B-AI Website Builders design.
-   Every rule sits under .hero so nothing reaches the chat screen. */
-/* The design is drawn on a 1280 x 720 board. --u is one board pixel, so
-   every size below is the number measured on the design. */
+/* Welcome page, from the B-AI Website Builders board (1280 x 720).
+   Every rule sits under .hero so nothing reaches the chat screen.
+   --u is one board pixel, so the sizes below are the numbers measured on the board. */
 .hero {
   --u: min(100vw / 1280, 100svh / 720);
-  --blue: linear-gradient(#0a7dff, #0848bd);
-}
-
-.hero {
-  background: #fff;
-  color: #0d1411;
+  --blue: linear-gradient(#0083f9, #0054db);
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  /* Exactly the board's background, so the duck picture's edges never show. */
+  background: #f6f4f1;
+  color: #121c17;
   font-family: var(--font-archivo), system-ui, sans-serif;
 }
 
@@ -18,65 +19,16 @@
 }
 
 .hero :focus-visible {
-  outline: 3px solid #0b5fe0;
+  outline: 3px solid #0068e8;
   outline-offset: 3px;
 }
 
-.hero {
-  position: relative;
-  min-height: 100svh;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.hero .stage {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(1280 * var(--u));
-  height: calc(720 * var(--u));
-  translate: -50% -50%;
-}
-
-/* Backdrop: fills the window whatever its shape. */
-.hero .sweep {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background:
-    radial-gradient(
-      circle at calc(50% - 20 * var(--u)) calc(50% - 510 * var(--u)),
-      #fff calc(426 * var(--u)),
-      transparent calc(427 * var(--u))
-    ),
-    linear-gradient(transparent 25%, #fff 72%),
-    linear-gradient(90deg, #fff 52%, #b4b4b7);
-}
-
-.hero .floor {
-  position: absolute;
-  inset: calc(50% + 221 * var(--u)) 0 0;
-  z-index: -1;
-  background: url("/art/floor.webp") center top / 100% 100%;
-}
-
-.hero .dots {
-  position: absolute;
-  width: calc(24 * var(--u));
-  height: calc(24 * var(--u));
-  background: radial-gradient(circle, #222 calc(1.2 * var(--u)), transparent calc(1.5 * var(--u)))
-    0 0 / calc(8 * var(--u)) calc(8 * var(--u));
-}
-.hero .dots-top {
-  left: calc(33 * var(--u));
-  top: calc(37 * var(--u));
-}
-
-/* Headline */
 .hero .copy {
   position: absolute;
-  left: calc(26 * var(--u));
-  top: calc(140 * var(--u));
+  z-index: 1;
+  top: 50%;
+  left: max(24px, 50vw - 640 * var(--u) + 75 * var(--u));
+  translate: 0 -50%;
 }
 
 .hero h1 {
@@ -102,15 +54,15 @@
   color: transparent;
 }
 .hero .line-website {
-  margin-top: calc(10 * var(--u));
-  font-size: calc(75 * var(--u));
+  margin-top: calc(14 * var(--u));
+  font-size: calc(80 * var(--u));
   font-stretch: 106%;
   font-weight: 900;
   line-height: 0.9;
   letter-spacing: -0.035em;
 }
 .hero .line-builders {
-  font-size: calc(74 * var(--u));
+  font-size: calc(78 * var(--u));
   font-stretch: 100%;
   font-weight: 350;
   line-height: 0.9;
@@ -118,168 +70,75 @@
 }
 
 .hero .login {
-  margin-top: calc(62 * var(--u));
+  margin-top: calc(74 * var(--u));
   min-height: 44px;
   padding-inline: 8px;
   margin-inline-start: -4px;
-  font-size: max(20px, 29 * var(--u));
+  font-size: max(20px, 30 * var(--u));
   font-weight: 900;
   font-stretch: 125%;
   letter-spacing: -0.03em;
   text-transform: uppercase;
+  transition: transform 180ms ease-out;
 }
 .hero .login:hover {
-  background-image: linear-gradient(#0848bd, #0848bd);
-}
-.hero .account {
-  margin-top: calc(34 * var(--u));
-  font-size: max(16px, 19 * var(--u));
-}
-.hero .account p {
-  max-width: calc(380 * var(--u));
-  overflow-wrap: anywhere;
-}
-.hero .account .login {
-  margin-top: 4px;
-}
-
-.hero .login,
-.hero .press {
-  transition: transform 180ms ease-out;
+  background-image: linear-gradient(#0054db, #0054db);
 }
 .hero .login:active,
 .hero .press:active {
   transform: scale(0.97);
   transition-duration: 60ms;
 }
+.hero .press {
+  transition: transform 180ms ease-out;
+}
 
-/* AI notice under the Log in button. */
+/* AI notice under LOG IN. */
 .hero .ai-note {
   margin-top: calc(4 * var(--u));
   max-width: calc(380 * var(--u));
   font-size: max(13px, 15 * var(--u));
   font-stretch: 100%;
   line-height: 1.4;
-  color: #3d464f;
+  color: #4a4740;
 }
 
-/* Artwork */
-.hero .collage {
+/* The duck leans in from the right edge and sits on the bottom, as on the board. */
+.hero .duck {
   position: absolute;
-  left: calc(420 * var(--u));
-  top: calc(70 * var(--u));
-  width: calc(850 * var(--u));
-  height: calc(625 * var(--u));
-}
-.hero .panel {
-  position: absolute;
-  top: calc(28 * var(--u));
-  height: calc(387 * var(--u));
-  border-radius: calc(38 * var(--u));
-  background: linear-gradient(100deg, #dededf, #a4a4a6);
-  box-shadow: 0 0 calc(46 * var(--u)) rgb(0 0 0 / 0.16);
-}
-.hero .panel-code { left: calc(28 * var(--u)); width: calc(300 * var(--u)); }
-.hero .panel-data { left: calc(278 * var(--u)); width: calc(300 * var(--u)); }
-.hero .panel-ideas { left: calc(529 * var(--u)); width: calc(311 * var(--u)); }
-
-.hero .panel-media {
-  position: absolute;
-  inset: calc(40 * var(--u)) 0;
-  overflow: hidden;
-  background: #05070d;
-}
-.hero .panel-data .panel-media { background: none; }
-.hero .panel-media img {
-  height: 100%;
+  right: 0;
+  bottom: 0;
+  height: calc(660 * var(--u));
   width: auto;
-  max-width: none;
-}
-.hero .panel pre {
-  padding: calc(6 * var(--u)) calc(8 * var(--u));
-  font: 600 calc(12.5 * var(--u)) / 1.42 ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-  color: #eef1f6;
-  text-shadow: 0 0 calc(5 * var(--u)) rgb(120 170 255 / 0.35);
-}
-.hero .panel pre i { font-style: normal; }
-.hero .panel pre b { color: #fff; }
-.hero .panel .v { color: #7cc4ff; }
-.hero .panel .s { color: #ffe14d; }
-.hero .panel .k { color: #ff7a45; }
-.hero .panel .c { color: #9aa3b2; }
-
-.hero .tile {
-  position: absolute;
-  top: calc(-22 * var(--u));
-  left: calc(-21 * var(--u));
-  display: grid;
-  place-items: center;
-  width: calc(107 * var(--u));
-  height: calc(100 * var(--u));
-  border-radius: calc(19 * var(--u));
-  background: linear-gradient(200deg, #a9a9ab, #f1f1f2 85%);
-  color: #000;
-}
-.hero .tile svg { width: calc(68 * var(--u)); }
-
-.hero .dots-low {
-  left: calc(256 * var(--u));
-  top: calc(461 * var(--u));
-}
-.hero .laptop {
-  position: absolute;
-  left: calc(292 * var(--u));
-  top: calc(200 * var(--u));
-  width: calc(548 * var(--u));
-  max-width: none;
-  filter: drop-shadow(0 calc(20 * var(--u)) calc(14 * var(--u)) rgb(0 0 0 / 0.5));
+  pointer-events: none;
+  user-select: none;
 }
 
-/* Narrow or portrait windows: words first, artwork below, standing on the floor. */
+/* Phones and tall windows: wordmark on top, duck below it. */
 @media (max-width: 820px), (max-aspect-ratio: 1/1) {
-  .hero { --u: calc(100vw / 868); }
-
   .hero {
-    display: grid;
-  }
-  .hero .sweep {
-    background: radial-gradient(circle at 0 0, #fff 105vw, #ececee 105.2vw, #fff 190vw);
-  }
-  .hero .stage {
-    position: relative;
-    inset: auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 40px;
-    width: 100%;
-    height: auto;
-    min-height: 100svh;
-    translate: none;
-    padding: 64px 0 calc(50 * var(--u));
+    --u: calc(100vw / 760);
   }
   .hero .copy {
-    --u: calc(100vw / 440);
-    position: static;
-    padding-inline: 24px;
+    top: max(48px, 10svh);
+    left: 24px;
+    translate: none;
   }
-  .hero .login { margin-top: 28px; }
-  .hero .dots-top { --u: 1px; left: 24px; top: 24px; }
-  .hero .collage {
-    position: relative;
-    left: 0;
-    top: 0;
-    flex: none;
+  .hero .login {
+    margin-top: 28px;
   }
-  .hero .floor {
-    inset: auto 0 0;
-    height: calc(164 * var(--u));
+  .hero .ai-note {
+    max-width: 22rem;
+  }
+  .hero .duck {
+    height: auto;
+    width: min(60vw, 380px);
   }
 }
 
-/* Dialog: grows in from the left, where the Log in button sits. */
+/* Sign-in dialog */
 .hero .auth {
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.35);
+  box-shadow: 0 30px 80px rgb(18 28 23 / 0.3);
   opacity: 0;
   transform: translateX(-24px) scale(0.96);
   transition:
@@ -293,7 +152,7 @@
   transform: none;
 }
 .hero .auth::backdrop {
-  background: rgb(13 20 17 / 0.45);
+  background: rgb(18 28 23 / 0.45);
 }
 @starting-style {
   .hero .auth[open] {

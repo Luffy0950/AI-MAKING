@@ -124,8 +124,8 @@ export function BMark({ size = 32, className }: { size?: number; className?: str
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={className}>
       <defs>
         <linearGradient id="b-mark-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3b82f6" />
-          <stop offset="1" stopColor="#1d4ed8" />
+          <stop offset="0" stopColor="#0083f9" />
+          <stop offset="1" stopColor="#0054db" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="14" fill="url(#b-mark-bg)" />
@@ -142,8 +142,8 @@ export function BMark({ size = 32, className }: { size?: number; className?: str
 export function Wordmark({ className = '', style }: { className?: string; style?: CSSProperties }) {
   return (
     <span style={style} className={`inline-block font-display font-black tracking-tight [font-stretch:125%] drop-shadow-[0_3px_2px_rgba(0,0,0,0.25)] ${className}`}>
-      <span className="bg-gradient-to-b from-[#2f9bff] to-[#0047d9] bg-clip-text text-transparent">B-</span>
-      <span className="text-[#0d1912] dark:text-slate-100">AI</span>
+      <span className="bg-gradient-to-b from-brand-light to-brand-dark bg-clip-text text-transparent">B-</span>
+      <span className="text-ink dark:text-slate-100">AI</span>
     </span>
   );
 }
@@ -153,7 +153,7 @@ export function BLetter({ className = '' }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-block bg-gradient-to-b from-[#2f9bff] to-[#0047d9] bg-clip-text font-display font-black text-transparent [font-stretch:125%] drop-shadow-[0_2px_1px_rgba(0,0,0,0.25)] ${className}`}
+      className={`inline-block bg-gradient-to-b from-brand-light to-brand-dark bg-clip-text font-display font-black text-transparent [font-stretch:125%] drop-shadow-[0_2px_1px_rgba(0,0,0,0.25)] ${className}`}
     >
       B
     </span>

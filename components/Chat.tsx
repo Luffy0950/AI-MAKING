@@ -188,7 +188,7 @@ export function Chat({ id, initialMessages, onSave, userName }: Props) {
           e.preventDefault();
           send(input);
         }}
-        className={`rounded-[28px] bg-[#dfe4ea] px-4 pt-4 pb-2.5 ring-1 ring-slate-900/5 transition duration-150 focus-within:bg-white focus-within:shadow-xl focus-within:shadow-slate-900/10 focus-within:ring-2 focus-within:ring-blue-500/60 hover:ring-slate-900/15 dark:bg-slate-800 dark:focus-within:bg-slate-800 ${empty ? 'min-h-[140px]' : ''}`}
+        className={`rounded-[28px] bg-paper-deep px-4 pt-4 pb-2.5 ring-1 ring-slate-900/5 transition duration-150 focus-within:bg-white focus-within:shadow-xl focus-within:shadow-slate-900/10 focus-within:ring-2 focus-within:ring-duck hover:ring-slate-900/15 dark:bg-slate-800 dark:focus-within:bg-slate-800 ${empty ? 'min-h-[140px]' : ''}`}
       >
         <input
           ref={fileInputRef}
