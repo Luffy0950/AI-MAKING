@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { UsagePanel } from './UsagePanel';
+import { Wordmark } from '@/components/icons';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   MustChangePasswordError,
@@ -155,9 +156,7 @@ export default function AdminPage() {
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-2xl font-bold tracking-tight">
-            B<span className="text-blue-600">-AI</span>
-          </div>
+          <Wordmark className="text-2xl" />
           <h1 className="text-sm text-zinc-500">Accounts</h1>
         </div>
         <div className="flex items-center gap-3 text-sm">

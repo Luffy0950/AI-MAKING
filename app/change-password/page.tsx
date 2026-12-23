@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { changePassword } from '@/lib/chats-client';
+import { Wordmark } from '@/components/icons';
 
 const inputClass = 'rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700';
 
@@ -34,9 +35,7 @@ export default function ChangePasswordPage() {
   return (
     <main className="flex h-screen items-center justify-center">
       <form onSubmit={submit} className="flex w-80 flex-col gap-3">
-        <div className="text-2xl font-bold tracking-tight">
-          B<span className="text-blue-600">-AI</span>
-        </div>
+        <Wordmark className="text-3xl" />
         <h1 className="text-lg font-semibold">Choose a new password</h1>
         <label className="flex flex-col gap-1 text-sm">
           Starting or current password

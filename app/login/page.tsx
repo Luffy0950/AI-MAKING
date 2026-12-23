@@ -27,7 +27,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex h-screen items-center justify-center bg-[#f3f4f7] dark:bg-slate-950">
+    <main className="flex h-screen items-center justify-center bg-paper dark:bg-slate-950">
       <form onSubmit={submit} className="flex w-80 flex-col gap-3 rounded-3xl bg-white p-8 shadow-xl shadow-slate-900/5 ring-1 ring-slate-900/5 dark:bg-slate-900">
         <Link href="/welcome" className="w-fit text-4xl leading-none" aria-label="B-AI home">
           <Wordmark />

@@ -19,11 +19,11 @@ type Props = {
 
 // Press feedback shared by the sidebar buttons; no movement for people who turn motion off.
 const press = 'transition duration-150 active:scale-[0.97] motion-reduce:transform-none';
-const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#dfe4ea]';
+const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-deep';
 
 export function Sidebar({ chats, user, activeId, onSelect, onNew, onDelete, onSignOut, banner }: Props) {
   return (
-    <aside className="flex w-64 shrink-0 flex-col bg-[#dfe4ea] text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+    <aside className="flex w-64 shrink-0 flex-col bg-paper-deep text-slate-900 dark:bg-slate-900 dark:text-slate-100">
       <div className="px-5 pt-6 pb-5 text-center text-[2rem] leading-none">
         <Wordmark />
       </div>
@@ -53,7 +53,7 @@ export function Sidebar({ chats, user, activeId, onSelect, onNew, onDelete, onSi
                     : 'text-slate-700 hover:bg-white/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60'
                 }`}
               >
-                {active && <span aria-hidden="true" className="absolute top-2 bottom-2 left-0 w-1 rounded-full bg-blue-600" />}
+                {active && <span aria-hidden="true" className="absolute top-2 bottom-2 left-0 w-1 rounded-full bg-duck" />}
                 <button
                   type="button"
                   onClick={() => onSelect(c.id)}
@@ -102,7 +102,7 @@ function UserRow({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   }, [open]);
 
   return (
-    <div ref={boxRef} className="relative border-t border-slate-900/5 bg-[#d3d9e1] p-2 dark:border-white/5 dark:bg-slate-800">
+    <div ref={boxRef} className="relative border-t border-slate-900/5 bg-paper-line p-2 dark:border-white/5 dark:bg-slate-800">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -113,7 +113,7 @@ function UserRow({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       >
         <span
           aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#2f9bff] to-[#0047d9] text-sm font-bold text-white shadow-sm"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-b from-brand-light to-brand-dark text-sm font-bold text-white shadow-sm"
         >
           {initials(user.displayName || user.username)}
         </span>
